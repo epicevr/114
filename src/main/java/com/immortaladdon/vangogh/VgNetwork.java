@@ -1,0 +1,79 @@
+package com.immortaladdon.vangogh;
+
+import java.util.Optional;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+/** 颜料同步：服务端 → 自己客户端（自绘 HUD 用）。 */
+public final class VgNetwork {
+
+    private static final String VERSION = "1";
+    private static SimpleChannel CHANNEL;
+
+    private static volatile int cachedValue;
+    private static volatile int cachedMax = VgProf.PIGMENT_BASE_MAX;
+    private static volatile boolean cachedActive;
+
+    private VgNetwork() {
+    }
+
+    public static void register() {
+        CHANNEL = NetworkRegistry.newSimpleChannel(
+                new ResourceLocation(VangoghDLC.MODID, "main"),
+                () -> VERSION, VERSION::equals, VERSION::equals);
+        CHANNEL.registerMessage(0, PigmentPacket.class,
+                (msg, buf) -> {
+                    buf.m_130130_(msg.value);
+                    buf.m_130130_(msg.max);
+                    buf.writeBoolean(msg.active);
+                },
+                buf -> new PigmentPacket(buf.m_130242_(), buf.m_130242_(), buf.readBoolean()),
+                (msg, supplier) -> {
+                    cachedValue = msg.value;
+                    cachedMax = msg.max;
+                    cachedActive = msg.active;
+                    supplier.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sync(ServerPlayer player) {
+        if (CHANNEL == null || player == null) {
+            return;
+        }
+        int value = VgProf.pigment(player);
+        int max = VgProf.pigmentMax(player);
+        boolean active = VgProf.is(player);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new PigmentPacket(value, max, active));
+    }
+
+    public static int value() {
+        return cachedValue;
+    }
+
+    public static int max() {
+        return Math.max(1, cachedMax);
+    }
+
+    public static boolean active() {
+        return cachedActive;
+    }
+
+    public static final class PigmentPacket {
+        public final int value;
+        public final int max;
+        public final boolean active;
+
+        public PigmentPacket(int value, int max, boolean active) {
+            this.value = value;
+            this.max = max;
+            this.active = active;
+        }
+    }
+}

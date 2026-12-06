@@ -1,0 +1,30 @@
+# build outputs
+out/
+dist/
+build/
+.gradle/
+run/
+
+# logs
+*.log
+logs/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Java
+*.class
+*.jar
+!tools/framework/*.jar

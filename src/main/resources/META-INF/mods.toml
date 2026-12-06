@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="vangogh"
+version="1.20.1-0.1.0"
+displayName="星夜画师 DLC"
+authors="WorkBuddy"
+description='''星夜画师：攒「颜料」翻转色调，用「色斑」引爆厚涂。
+1 个职业、3 条专属天赋、7 条通用天赋、5 个成就效果、5 件物品、11 件收藏品。
+适用：Minecraft 1.20.1 / Forge 47.4.23 / 永生公测 1.3-hotfix1。'''
+
+[[dependencies.vangogh]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.vangogh]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.vangogh]]
+    modId="immortal"
+    mandatory=true
+    versionRange="[1.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.vangogh]]
+    modId="immortal_dlc"
+    mandatory=true
+    versionRange="[2.7.0,)"
+    ordering="AFTER"
+    side="BOTH"
