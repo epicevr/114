@@ -107,4 +107,4 @@ docs/                   设计稿、内容清单、实现说明
 
 ## 许可
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)
