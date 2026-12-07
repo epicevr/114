@@ -1,9 +1,7 @@
 package com.immortaladdon.vangogh.client;
 
-import com.immortaladdon.vangogh.VgBuffs;
 import com.immortaladdon.vangogh.VgNetwork;
 import com.immortaladdon.vangogh.VgProf;
-import com.immortaldlc.core.DlcBuffs;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.tearhpi.uikit.render.UiPaint;
 import net.minecraft.client.Minecraft;
@@ -105,23 +103,16 @@ public final class VgHud {
             RenderSystem.disableBlend();
         }
 
-        drawBuffRow(g, font, x, y - 22, mc, VgBuffs.WARMTH, WARMTH_ICON, "暖意", GOLD);
-        drawBuffRow(g, font, x, y - 44, mc, VgBuffs.GALAXY, GALAXY_ICON, "星河", 0xFF7FA4E8);
+        drawBuffRow(g, font, x, y - 22, VgNetwork.warmth(), WARMTH_ICON, "暖意", GOLD);
+        drawBuffRow(g, font, x, y - 44, VgNetwork.galaxy(), GALAXY_ICON, "星河", 0xFF7FA4E8);
     }
 
     /**
      * 左下角的层数小胶囊：暖意 / 星河。
      * 这两个 effect 都是 invisible（原生 HUD 不显示），层数改由这里画；层数归零自动消失。
      */
-    private static void drawBuffRow(GuiGraphics g, Font font, int x, int y, Minecraft mc,
-                                    com.immortaldlc.api.DlcEffect effect, ResourceLocation icon,
-                                    String label, int color) {
-        int stacks;
-        try {
-            stacks = DlcBuffs.level(mc.f_91074_, effect);
-        } catch (Throwable t) {
-            return;
-        }
+    private static void drawBuffRow(GuiGraphics g, Font font, int x, int y, int stacks,
+                                    ResourceLocation icon, String label, int color) {
         if (stacks <= 0) {
             return;
         }

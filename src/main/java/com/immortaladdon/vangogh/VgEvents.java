@@ -170,10 +170,8 @@ public final class VgEvents {
             }
         } catch (Throwable ignored) {
         }
-        // 暖意：可叠加（最多 4 层），每层 30 分钟；叠层才是重点，不再用离谱的长时长。
-        // 界面上不显示原生 buff 图标（effect 设了 invisible），改由 VgHud 在颜料面板上方显示层数。
-        DlcBuffs.apply(player, VgBuffs.WARMTH, 1800.0,
-                Math.min(VgBuffs.WARMTH.maxLevel(), DlcBuffs.level(player, VgBuffs.WARMTH) + 1));
+        // 暖意：自管层数（不再是 MobEffect），左下角 HUD 显示，最多 4 层。
+        VgStacks.addWarmth(player, 1);
         PaintVfxNetwork.cafe(player);
     }
 
@@ -181,6 +179,7 @@ public final class VgEvents {
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             VgDomain.tickVfx(event.getServer());
+            VgStacks.tick(event.getServer());
             PaintVfxNetwork.tick(event.getServer());
         }
     }

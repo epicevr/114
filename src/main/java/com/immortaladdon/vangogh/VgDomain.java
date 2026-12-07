@@ -245,8 +245,7 @@ public final class VgDomain {
         if (!d.yellow && now >= d.nextGalaxy) {
             d.nextGalaxy = now + 20L;
             for (ServerPlayer mate : matesIn(player, d)) {
-                DlcBuffs.apply(mate, VgBuffs.GALAXY, 12.0,
-                        Math.min(VgBuffs.GALAXY.maxLevel(), DlcBuffs.level(mate, VgBuffs.GALAXY) + 1));
+                VgStacks.addGalaxy(mate, 1);
             }
         }
         if (now >= d.nextPurify) {
@@ -267,7 +266,7 @@ public final class VgDomain {
         if (domains == null || !domains.remove(d.caster, d)) return;
         stopVfx(d);
         for (ServerPlayer mate : matesIn(player, d)) {
-            DlcBuffs.remove(mate, VgBuffs.GALAXY);
+            VgStacks.clearGalaxy(mate);
         }
 
     }

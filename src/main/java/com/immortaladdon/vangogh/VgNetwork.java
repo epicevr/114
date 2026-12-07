@@ -18,6 +18,8 @@ public final class VgNetwork {
     private static volatile int cachedValue;
     private static volatile int cachedMax = VgProf.PIGMENT_BASE_MAX;
     private static volatile boolean cachedActive;
+    private static volatile int cachedWarmth;
+    private static volatile int cachedGalaxy;
 
     private VgNetwork() {
     }
@@ -31,12 +33,17 @@ public final class VgNetwork {
                     buf.m_130130_(msg.value);
                     buf.m_130130_(msg.max);
                     buf.writeBoolean(msg.active);
+                    buf.m_130130_(msg.warmth);
+                    buf.m_130130_(msg.galaxy);
                 },
-                buf -> new PigmentPacket(buf.m_130242_(), buf.m_130242_(), buf.readBoolean()),
+                buf -> new PigmentPacket(buf.m_130242_(), buf.m_130242_(), buf.readBoolean(),
+                        buf.m_130242_(), buf.m_130242_()),
                 (msg, supplier) -> {
                     cachedValue = msg.value;
                     cachedMax = msg.max;
                     cachedActive = msg.active;
+                    cachedWarmth = msg.warmth;
+                    cachedGalaxy = msg.galaxy;
                     supplier.get().setPacketHandled(true);
                 },
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -50,7 +57,7 @@ public final class VgNetwork {
         int max = VgProf.pigmentMax(player);
         boolean active = VgProf.is(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new PigmentPacket(value, max, active));
+                new PigmentPacket(value, max, active, VgStacks.warmth(player), VgStacks.galaxy(player)));
     }
 
     public static int value() {
@@ -65,15 +72,29 @@ public final class VgNetwork {
         return cachedActive;
     }
 
+    /** 暖意层数（左下角 HUD 用）。 */
+    public static int warmth() {
+        return cachedWarmth;
+    }
+
+    /** 星河层数（左下角 HUD 用）。 */
+    public static int galaxy() {
+        return cachedGalaxy;
+    }
+
     public static final class PigmentPacket {
         public final int value;
         public final int max;
         public final boolean active;
+        public final int warmth;
+        public final int galaxy;
 
-        public PigmentPacket(int value, int max, boolean active) {
+        public PigmentPacket(int value, int max, boolean active, int warmth, int galaxy) {
             this.value = value;
             this.max = max;
             this.active = active;
+            this.warmth = warmth;
+            this.galaxy = galaxy;
         }
     }
 }

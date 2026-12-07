@@ -111,13 +111,13 @@ public final class VgSelfTest {
             VangoghDLC.LOGGER.info("[Selftest] 引爆={} 伤害={} hp {}->{} 颜料={}",
                     boom, before - dummy.m_21223_(), before, dummy.m_21223_(), VgProf.pigment(player));
             DlcEffects.addShield(player, 20);
-            DlcBuffs.apply(player, VgBuffs.GALAXY, 12.0, 3);
-            DlcBuffs.apply(player, VgBuffs.WARMTH, 9999.0, 2);
+            VgStacks.addGalaxy(player, 3);
+            VgStacks.addWarmth(player, 2);
             DlcStats.set(player, ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT.get(),
                     "selftest_light", 0.5, AttributeModifier.Operation.MULTIPLY_TOTAL);
             VangoghDLC.LOGGER.info("[Selftest] buff 星河={} 暖意={} 护盾={}",
-                    DlcBuffs.level(player, VgBuffs.GALAXY),
-                    DlcBuffs.level(player, VgBuffs.WARMTH),
+                    VgStacks.galaxy(player),
+                    VgStacks.warmth(player),
                     DlcEffects.shield(player));
         }
         VgDomain.abort(player);
