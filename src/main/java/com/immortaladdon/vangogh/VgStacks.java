@@ -130,10 +130,7 @@ public final class VgStacks {
         if (inst == null) {
             return;
         }
-        AttributeModifier old = inst.m_22111_(id);
-        if (old != null) {
-            inst.m_22125_(old);
-        }
+        inst.m_22120_(id);                     // 先按 UUID 移除旧修饰符
         if (Math.abs(amount) > 1e-9) {
             inst.m_22118_(new AttributeModifier(id, name, amount, op));
         }
