@@ -61,9 +61,9 @@ public final class VgStats {
                     rhone && cond && !hasElement ? 0.10 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
 
             DlcStats.set(p, ModAttributes.IMMORTAL_ATTACK_DAMAGE.get(), "vg_dom_atk",
-                    yellowDomain ? 0.15 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
+                    yellowDomain ? 0.35 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
             DlcStats.set(p, Attributes.f_22283_, "vg_dom_aspd",
-                    yellowDomain ? 0.10 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
+                    yellowDomain ? 0.35 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
             DlcStats.set(p, ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT.get(), "vg_dom_light",
                     blueDomain ? 0.25 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
             DlcStats.set(p, ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_DARKNESS.get(), "vg_dom_dark",

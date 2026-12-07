@@ -120,7 +120,10 @@ public final class VgSelfTest {
                     VgStacks.warmth(player),
                     DlcEffects.shield(player));
         }
-        VgDomain.abort(player);
+        // -Dvangogh.selftest.keep=true 时保留领域，便于验证 tick 内的持续效果
+        if (!Boolean.getBoolean("vangogh.selftest.keep")) {
+            VgDomain.abort(player);
+        }
     }
 
     private static void spawnDummy(ServerPlayer player) {

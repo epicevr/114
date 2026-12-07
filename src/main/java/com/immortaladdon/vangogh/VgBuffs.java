@@ -63,13 +63,11 @@ public final class VgBuffs {
         // 「涂抹」：星夜领域叠层，每层压低 10% 生命值上限（对 BOSS 不生效，由 VgDomain 过滤）
         SMEAR = r.effect("smear")
                 .title("涂抹")
-                .description("每层减少 10% 生命值上限；每秒 7% 概率直接清空生命值。")
+                .description("每次叠加消磨目标 10% 生命值上限（最多 8 层）；每秒 7% 概率直接清空生命值。")
                 .harmful(true)
                 .color(0x1F3F8F)
                 .maxLevel(8)
                 .icon("vangogh:textures/mob_effect/smear.png")
-                .attribute(() -> net.minecraft.world.entity.ai.attributes.Attributes.f_22276_, -0.10,
-                        AttributeModifier.Operation.MULTIPLY_TOTAL)
                 .register();
     }
 }

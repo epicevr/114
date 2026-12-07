@@ -22,6 +22,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.level.Level;
 
 /** 「星夜 / 向日葵」领域：玩法由原回调驱动，蓝色演出独立同步。 */
@@ -44,6 +46,7 @@ public final class VgDomain {
         long nextPurify;
         long nextFx;
         long nextSmear;
+        long nextYellowHeal;
         double radius;
         int level;
         boolean yellow;
@@ -55,6 +58,9 @@ public final class VgDomain {
     }
 
     private static final Map<MinecraftServer, Map<UUID, Dom>> ACTIVE = new ConcurrentHashMap<>();
+    /** 「涂抹」压低最大生命用的修饰符 UUID。 */
+    private static final UUID SMEAR_HP_ID = UUID.fromString("3ad2c1b4-5e6f-4a71-8b9c-0d1e2f3a4b5c");
+    private static final UUID SMEAR_HP_ID2 = UUID.fromString("3ad2c1b4-5e6f-4a71-8b9c-0d1e2f3a4b5d");
 
     private VgDomain() {
     }
@@ -144,6 +150,7 @@ public final class VgDomain {
         d.nextPurify = now;
         d.nextFx = now;
         d.nextSmear = now;
+        d.nextYellowHeal = now;
         active(server).put(id, d);
         syncVfx(player, d, now);
 
@@ -221,7 +228,7 @@ public final class VgDomain {
             }
         }
         // 「涂抹」：领域内每 1.5s 叠 1 层（最高 8 层），每层 −10% 生命上限；每秒 7% 概率直接清空生命。BOSS 免疫
-        if (!d.yellow && now >= d.nextSmear) {
+        if (now >= d.nextSmear) {
             d.nextSmear = now + 30L;
             for (LivingEntity enemy : Mc.enemiesIn(player, d.radius)) {
                 if (isBoss(enemy)) {
@@ -229,9 +236,36 @@ public final class VgDomain {
                 }
                 DlcBuffs.apply(enemy, VgBuffs.SMEAR, 6.0,
                         Math.min(VgBuffs.SMEAR.maxLevel(), DlcBuffs.level(enemy, VgBuffs.SMEAR) + 1));
+                // 直接消磨生命上限：同时压 原版 MAX_HEALTH 与本体的 IMMORTAL_MAX_HEALTH
+                int smearLevel = DlcBuffs.level(enemy, VgBuffs.SMEAR);
+                if (smearLevel > 0) {
+                    double amount = -0.10 * Math.min(8, smearLevel);
+                    AttributeInstance vanillaHp = enemy.m_21051_(
+                            net.minecraft.world.entity.ai.attributes.Attributes.f_22276_);
+                    if (vanillaHp != null) {
+                        vanillaHp.m_22120_(SMEAR_HP_ID);
+                        vanillaHp.m_22118_(new AttributeModifier(SMEAR_HP_ID, "vangogh:smear_hp",
+                                amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                    }
+                    AttributeInstance immortalHp = enemy.m_21051_(
+                            ModAttributes.IMMORTAL_MAX_HEALTH.get());
+                    if (immortalHp != null) {
+                        immortalHp.m_22120_(SMEAR_HP_ID2);
+                        immortalHp.m_22118_(new AttributeModifier(SMEAR_HP_ID2, "vangogh:smear_ihp",
+                                amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                    }
+
+                }
                 if (player.m_9236_().f_46441_.m_188501_() < 0.07F) {
                     DlcCombat.hitSkill(player, enemy, element(d), 9999.0);
                 }
+            }
+        }
+        // 向日葵领域：每 1 秒回复队友 8% 生命上限
+        if (d.yellow && now >= d.nextYellowHeal) {
+            d.nextYellowHeal = now + 20L;
+            for (ServerPlayer mate : matesIn(player, d)) {
+                DlcEffects.heal(mate, mate.m_21233_() * 0.08);
             }
         }
         if (!d.yellow && now >= d.nextHeal) {
