@@ -20,6 +20,9 @@ public final class VangoghDLC {
 
     public VangoghDLC(FMLJavaModLoadingContext context) {
         IEventBus bus = context.getModEventBus();
+        StarryVfxNetwork.register();
+        DomainPaintNetwork.register();
+        PaintVfxNetwork.register();
         try {
             VgNetwork.register();
             R = DlcApi.registrar(NS);

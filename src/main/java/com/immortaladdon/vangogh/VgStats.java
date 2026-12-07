@@ -16,7 +16,7 @@ public final class VgStats {
         try {
             boolean yellowDomain = false;
             boolean blueDomain = false;
-            for (VgDomain.Dom d : VgDomain.active().values()) {
+            for (VgDomain.Dom d : VgDomain.active(p).values()) {
                 if (VgDomain.inside(p, d)) {
                     if (d.yellow) {
                         yellowDomain = true;

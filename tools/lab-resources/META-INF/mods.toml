@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="Apache-2.0"
+[[mods]]
+modId="vangogh"
+version="0.1.0"
+displayName="Starry Night VFX Lab"
+authors="Starry Painter collaboration"
+description='''Independent client visual harness for the Starry Painter eight-second scene. Use /starryvfx play. Shares mod ID vangogh: never install together with the full Starry Painter DLC.'''
+displayTest="IGNORE_ALL_VERSION"
+[[dependencies.vangogh]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.23,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.vangogh]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

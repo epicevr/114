@@ -10,6 +10,12 @@ import com.tearhpi.immortal.combat.DamageContext;
 import com.tearhpi.immortal.profession.ProfessionCombat;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -17,6 +23,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /** 事件汇总：tick、天赋触发、击杀、节点。 */
+@Mod.EventBusSubscriber(modid = VangoghDLC.MODID)
 public final class VgEvents {
 
     private VgEvents() {
@@ -69,6 +76,7 @@ public final class VgEvents {
             DlcPlayerData.setFlag(p, "vg_self_portrait", true);
             VgProf.addPigment(p, 60);
             DlcBuffs.apply(p, VgBuffs.SELF_PORTRAIT, 8.0, 1);
+            PaintVfxNetwork.portrait(p);
             DlcEffects.addShield(p, (int) Math.max(1.0, p.m_21233_() * 0.2));
             DlcStats.set(p, ModAttributes.IMMORTAL_MAX_HEALTH.get(), "vg_self_cost",
                     -0.10, AttributeModifier.Operation.MULTIPLY_TOTAL);
@@ -86,6 +94,7 @@ public final class VgEvents {
         for (LivingEntity other : mob.m_9236_().m_45976_(Mob.class, mob.m_20191_().m_82400_(4.0))) {
             if (other instanceof Mob m && m != mob && ProfessionCombat.enemy(m)) {
                 DlcBuffs.apply(m, VgBuffs.PAINT, 10.0, 2);
+                PaintVfxNetwork.mark(player, m);
             }
         }
     }
@@ -163,10 +172,46 @@ public final class VgEvents {
         }
         DlcBuffs.apply(player, VgBuffs.WARMTH, 99999.0,
                 Math.min(VgBuffs.WARMTH.maxLevel(), DlcBuffs.level(player, VgBuffs.WARMTH) + 1));
+        PaintVfxNetwork.cafe(player);
     }
 
-    public static void clearOnServerStop() {
-        VgDomain.clear();
-        VgPassive.clearCooldown();
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            VgDomain.tickVfx(event.getServer());
+            PaintVfxNetwork.tick(event.getServer());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            VgDomain.abortBlue(player);
+            PaintVfxNetwork.playerLeft(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            VgDomain.abortBlue(player);
+            VgDomain.observerLeft(player);
+            PaintVfxNetwork.playerLeft(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            VgDomain.abortBlue(player);
+            VgDomain.observerLeft(player);
+            PaintVfxNetwork.playerLeft(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void clearOnServerStop(ServerStoppingEvent event) {
+        VgDomain.clear(event.getServer());
+        PaintVfxNetwork.clear(event.getServer());
     }
 }

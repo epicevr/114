@@ -28,3 +28,11 @@ desktop.ini
 *.class
 *.jar
 !tools/framework/*.jar
+
+# Python tool caches
+__pycache__/
+*.py[cod]
+
+# Obsolete art source sheets are kept in the local delivery archive, outside Git.
+/src/main/resources/assets/vangogh/textures/vfx/brush_atlas.png
+/src/main/resources/assets/vangogh/textures/vfx/oils/

@@ -10,6 +10,7 @@ import com.tearhpi.immortal.combat.DamageElement;
 import com.tearhpi.immortal.effect.PlayerDebuffs;
 import com.tearhpi.immortal.item.prop.PropRuntime;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -18,16 +19,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
-/** 「星夜 / 向日葵」领域：服务器 tick 驱动，粒子用框架 DlcFx 下发。 */
+/** 「星夜 / 向日葵」领域：玩法由原回调驱动，蓝色演出独立同步。 */
 public final class VgDomain {
 
     static final class Dom {
         UUID caster;
+        MinecraftServer server;
+        ServerLevel world;
         ResourceKey<Level> dim;
+        long startTick;
         long endTick;
+        long nextVfx;
+        long seed;
+        float yaw;
+        double x, y, z;
         long nextMark;
         long nextHeal;
         long nextGalaxy;
@@ -36,20 +45,42 @@ public final class VgDomain {
         double radius;
         int level;
         boolean yellow;
+        int portrait;
+        boolean river, visualStopped;
         final Set<UUID> galaxyBuffed = new HashSet<UUID>();
+        final Set<UUID> watching = new HashSet<>();
+        final Set<UUID> everWatching = new HashSet<>();
     }
 
-    private static final Map<UUID, Dom> ACTIVE = new ConcurrentHashMap<UUID, Dom>();
+    private static final Map<MinecraftServer, Map<UUID, Dom>> ACTIVE = new ConcurrentHashMap<>();
 
     private VgDomain() {
     }
 
     public static Map<UUID, Dom> active() {
-        return ACTIVE;
+        Map<UUID, Dom> snapshot = new HashMap<>();
+        ACTIVE.values().forEach(snapshot::putAll);
+        return snapshot;
+    }
+
+    public static Map<UUID, Dom> active(ServerPlayer player) {
+        MinecraftServer server = player.m_20194_();
+        Map<UUID, Dom> domains = server == null ? null : ACTIVE.get(server);
+        return domains == null ? java.util.Collections.emptyMap() : java.util.Collections.unmodifiableMap(domains);
+    }
+
+    private static Map<UUID, Dom> active(MinecraftServer server) {
+        return ACTIVE.computeIfAbsent(server, ignored -> new ConcurrentHashMap<>());
+    }
+
+    private static Dom get(ServerPlayer player) {
+        MinecraftServer server = player.m_20194_();
+        Map<UUID, Dom> domains = server == null ? null : ACTIVE.get(server);
+        return domains == null ? null : domains.get(player.m_20148_());
     }
 
     public static boolean isYellow(ServerPlayer player) {
-        Dom d = ACTIVE.get(player.m_20148_());
+        Dom d = get(player);
         return d != null && d.yellow;
     }
 
@@ -58,7 +89,7 @@ public final class VgDomain {
             return false;
         }
         MinecraftServer server = player.m_20194_();
-        if (server == null) {
+        if (server == null || server != d.server || player.m_9236_() != d.world) {
             return false;
         }
         for (ServerPlayer caster : server.m_6846_().m_11314_()) {
@@ -75,7 +106,9 @@ public final class VgDomain {
 
     public static boolean begin(ServerPlayer player, int level) {
         UUID id = player.m_20148_();
-        if (ACTIVE.containsKey(id)) {
+        MinecraftServer server = player.m_20194_();
+        if (server == null) return false;
+        if (active(server).containsKey(id)) {
             player.m_5661_(Component.m_237113_("§e星夜领域已在生效中"), true);
             return false;
         }
@@ -86,20 +119,30 @@ public final class VgDomain {
 
         Dom d = new Dom();
         d.caster = id;
+        d.server = server;
+        d.world = (ServerLevel) player.m_9236_();
         d.dim = player.m_9236_().m_46472_();
         d.level = Math.max(1, level);
         d.yellow = yellow;
+        d.river = VgTalents.has(player, VgTalents.STARRY_RIVER);
         double range = Math.max(0.1, player.m_21133_(ModAttributes.IMMORTAL_PLAYER_SKILL_RANGE.get()));
         d.radius = ((yellow ? 10.0 : 12.0) * range) + bonus;
         long seconds = (yellow ? VgSkill.YELLOW_SECONDS : VgSkill.BLUE_SECONDS) + bonus;
         long now = player.m_9236_().m_46467_();
+        d.startTick = now;
         d.endTick = now + seconds * 20L;
+        d.nextVfx = now + 20L;
+        d.seed = java.util.concurrent.ThreadLocalRandom.current().nextLong();
+        d.portrait = com.immortaladdon.vangogh.vfx.EasterPortrait.choose(
+                java.util.concurrent.ThreadLocalRandom.current().nextInt(10), d.world.m_46461_());
+        d.yaw = player.m_146908_();
         d.nextMark = now;
         d.nextHeal = now;
         d.nextGalaxy = now;
         d.nextPurify = now;
         d.nextFx = now;
-        ACTIVE.put(id, d);
+        active(server).put(id, d);
+        syncVfx(player, d, now);
 
         pulse(player, d, yellow ? 1.6 : 2.0, 2);
         player.m_5661_(Component.m_237113_(yellow
@@ -115,6 +158,7 @@ public final class VgDomain {
             DlcCombat.hitSkill(caster, enemy, element(d), ratio);
             if (marks > 0) {
                 DlcBuffs.apply(enemy, VgBuffs.PAINT, 10.0, Math.min(VgBuffs.PAINT.maxLevel(), marks));
+                PaintVfxNetwork.mark(caster, enemy);
                 DlcBuffs.apply(enemy, VgBuffs.TIME_STALL, 1.2, 1);
             }
         }
@@ -127,8 +171,12 @@ public final class VgDomain {
     // ---------------------------------------------------------------- tick
 
     public static void tick(ServerPlayer player) {
-        Dom d = ACTIVE.get(player.m_20148_());
+        Dom d = get(player);
         if (d == null || !player.m_6084_()) {
+            return;
+        }
+        if (!d.yellow && !VgProf.is(player)) {
+            end(player, d);
             return;
         }
         if (!player.m_9236_().m_46472_().equals(d.dim)) {
@@ -147,6 +195,7 @@ public final class VgDomain {
             for (LivingEntity enemy : Mc.enemiesIn(player, d.radius)) {
                 DlcBuffs.apply(enemy, VgBuffs.PAINT, 10.0,
                         Math.min(VgBuffs.PAINT.maxLevel(), marks));
+                PaintVfxNetwork.mark(player, enemy);
                 DlcBuffs.apply(enemy, VgBuffs.TIME_STALL, 1.0, 1);
             }
         }
@@ -175,36 +224,105 @@ public final class VgDomain {
                 }
             }
         }
-        if (now >= d.nextFx) {
-            d.nextFx = now + 10L;
-            int color = d.yellow ? 0xF2C230 : 0x1F3F8F;
-            DlcFx.burst()
-                    .at(player.m_20185_(), player.m_20186_() + 0.15, player.m_20189_())
-                    .color(color)
-                    .count(d.yellow ? 18 : 26)
-                    .spawnRadius((float) Math.min(12.0, d.radius))
-                    .life(30)
-                    .size(0.35f)
-                    .emit(player.m_9236_());
-        }
+
     }
 
     public static void end(ServerPlayer player, Dom d) {
-        ACTIVE.remove(player.m_20148_());
+        Map<UUID, Dom> domains = ACTIVE.get(d.server);
+        if (domains == null || !domains.remove(d.caster, d)) return;
+        stopVfx(d);
         for (ServerPlayer mate : matesIn(player, d)) {
             DlcBuffs.remove(mate, VgBuffs.GALAXY);
         }
-        if (player.m_6084_()) {
-            DlcFx.burst().at(player.m_20185_(), player.m_20186_() + 0.3, player.m_20189_())
-                    .color(0x0B1B3A).count(40).spawnRadius(3.0f).life(40).emit(player.m_9236_());
-        }
+
     }
 
     public static void abort(ServerPlayer player) {
-        Dom d = ACTIVE.remove(player.m_20148_());
-        if (d != null && player.m_6084_()) {
+        Dom d = get(player);
+        if (d != null) {
             end(player, d);
         }
+    }
+
+    /** Independent audit: the framework may stop ticking a dead/offline/former profession. */
+    static void tickVfx(MinecraftServer server) {
+        Map<UUID, Dom> domains = ACTIVE.get(server);
+        if (domains != null) for (Dom d : domains.values()) {
+            if (d.visualStopped) continue;
+            ServerPlayer caster = StarryVfxNetwork.find(server, d.caster);
+            long now = d.world.m_46467_();
+            if (caster == null || !caster.m_6084_() || caster.m_9236_() != d.world
+                    || !VgProf.is(caster) || now >= d.endTick) {
+                if (d.yellow) stopVfx(d); // Presentation cleanup only; original yellow gameplay lifecycle remains intact.
+                else if (caster != null) end(caster, d);
+                else if (domains.remove(d.caster, d)) stopVfx(d);
+            } else if (now >= d.nextVfx) {
+                d.nextVfx = now + 20L;
+                syncVfx(caster, d, now);
+            }
+        }
+        StarryVfxNetwork.flush(server);
+        DomainPaintNetwork.flush(server);
+    }
+
+    private static StarryVfxNetwork.Packet packet(Dom d, long now, boolean stop) {
+        int duration = (int) Math.min(Integer.MAX_VALUE, d.endTick - d.startTick);
+        int age = (int) Math.max(0L, Math.min(duration, now - d.startTick));
+        return new StarryVfxNetwork.Packet(d.caster, d.seed, d.x, d.y, d.z, d.yaw,
+                (float) d.radius, age, duration, stop);
+    }
+
+    private static void syncVfx(ServerPlayer caster, Dom d, long now) {
+        d.x = caster.m_20185_(); d.y = caster.m_20186_(); d.z = caster.m_20189_();
+        StarryVfxNetwork.Packet state = packet(d, now, false);
+        for (ServerPlayer viewer : d.server.m_6846_().m_11314_()) {
+            UUID id = viewer.m_20148_();
+            double distance = d.watching.contains(id) ? 96.0 : 64.0;
+            boolean visible = viewer.m_9236_() == d.world
+                    && viewer.m_20275_(d.x, d.y, d.z) <= distance * distance;
+            if (visible) {
+                d.watching.add(id);
+                d.everWatching.add(id);
+                if (!d.yellow) StarryVfxNetwork.queue(d.server, id, state);
+                DomainPaintNetwork.queue(d.server, id, paintPacket(d, now, false));
+            } else if (d.watching.remove(id)) {
+                StarryVfxNetwork.withdraw(d.server, id, d.caster);
+                DomainPaintNetwork.withdraw(d.server, id, d.caster);
+            }
+        }
+    }
+
+    private static DomainPaintNetwork.Packet paintPacket(Dom d,long now,boolean stop) {
+        var p=packet(d,now,stop);
+        return new DomainPaintNetwork.Packet(p.caster(),p.seed(),p.x(),p.y(),p.z(),p.yaw(),p.radius(),p.ageTicks(),p.durationTicks(),p.stop(),d.yellow,d.river,d.portrait);
+    }
+    private static void stopVfx(Dom d) {
+        if(d.visualStopped)return;
+        d.visualStopped=true;
+        StarryVfxNetwork.Packet stop = packet(d, d.world.m_46467_(), true);
+        for (UUID id : d.everWatching) {
+            if(!d.yellow)StarryVfxNetwork.queue(d.server,id,stop);
+            DomainPaintNetwork.queue(d.server,id,paintPacket(d,d.world.m_46467_(),true));
+        }
+        d.watching.clear();
+        d.everWatching.clear();
+    }
+
+    /** Visibility changes do not terminate this seed: returning observers resume the same domain. */
+    static void observerLeft(ServerPlayer player) {
+        MinecraftServer server = player.m_20194_();
+        Map<UUID, Dom> domains = server == null ? null : ACTIVE.get(server);
+        if (domains == null) return;
+        UUID id = player.m_20148_();
+        for (Dom d : domains.values()) if (d.watching.remove(id)) {
+            StarryVfxNetwork.withdraw(server, id, d.caster);
+            DomainPaintNetwork.withdraw(server,id,d.caster);
+        }
+    }
+
+    static void abortBlue(ServerPlayer player) {
+        Dom d = get(player);
+        if (d != null && !d.yellow) end(player, d);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -212,7 +330,7 @@ public final class VgDomain {
     static java.util.List<ServerPlayer> matesIn(ServerPlayer caster, Dom d) {
         java.util.ArrayList<ServerPlayer> out = new java.util.ArrayList<ServerPlayer>();
         MinecraftServer server = caster.m_20194_();
-        if (server == null) {
+        if (server == null || server != d.server) {
             return out;
         }
         for (ServerPlayer mate : server.m_6846_().m_11314_()) {
@@ -232,11 +350,14 @@ public final class VgDomain {
 
     /** 供状态刷新使用：玩家是否处在任意有效领域内。 */
     public static Dom domOf(ServerPlayer player) {
-        return ACTIVE.get(player.m_20148_());
+        return get(player);
     }
 
-    static void clear() {
-        ACTIVE.clear();
+    static void clear(MinecraftServer server) {
+        Map<UUID, Dom> domains = ACTIVE.remove(server);
+        if (domains != null) for (Dom d : domains.values()) stopVfx(d);
+        StarryVfxNetwork.shutdown(server);
+        DomainPaintNetwork.shutdown(server);
     }
 
     /** 标记数据（留给自检观察）。 */

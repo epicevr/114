@@ -31,6 +31,7 @@ public final class VgBuffs {
                 .description("每层使受到的伤害 +4%。")
                 .harmful(true)
                 .color(0xF2C230)
+                .invisible()
                 .maxLevel(14)
                 .icon("vangogh:textures/mob_effect/paint_mark.png")
                 .attribute(ModAttributes.IMMORTAL_ENEMY_EXTRA_PROTECTION, 0.04,

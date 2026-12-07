@@ -1,0 +1,74 @@
+{
+  "starry.brush": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/brush",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "starry.inhale": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/inhale",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "starry.crack": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/crack",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "starry.village": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/village",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "starry.galaxy": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/galaxy",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "starry.settle": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/settle",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "starry.idle": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/idle",
+        "stream": true,
+        "preload": false
+      }
+    ]
+  },
+  "starry.exit": {
+    "sounds": [
+      {
+        "name": "vangogh:starry/exit",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  }
+}

@@ -4,7 +4,6 @@ import com.immortaldlc.api.DlcRegistrar;
 import com.immortaldlc.core.DlcBuffs;
 import com.immortaldlc.core.DlcCombat;
 import com.immortaldlc.core.DlcEffects;
-import com.immortaldlc.api.DlcFx;
 import com.tearhpi.immortal.combat.DamageContext;
 import com.tearhpi.immortal.combat.DamageElement;
 import com.tearhpi.immortal.profession.ProfessionCombat;
@@ -33,6 +32,7 @@ public final class VgPassive {
             }
             int level = DlcBuffs.stack(mob, VgBuffs.PAINT, 10.0);
             VgProf.addPigment(player, 4);
+            PaintVfxNetwork.mark(player, mob);
             if (level >= cap(player)) {
                 detonate(player, mob);
             }
@@ -43,6 +43,7 @@ public final class VgPassive {
             }
             DlcBuffs.stack(mob, VgBuffs.PAINT, 10.0);
             VgProf.addPigment(player, 4);
+            PaintVfxNetwork.mark(player, mob);
         });
     }
 
@@ -85,6 +86,7 @@ public final class VgPassive {
                 }
                 DlcCombat.hitSkill(player, other, element, splash);
                 DlcBuffs.apply(other, VgBuffs.PAINT, 10.0, 2);
+                PaintVfxNetwork.mark(player, other);
             }
         } else {
             double heal = player.m_21233_() * (upgraded ? 0.04 : 0.03);
@@ -96,14 +98,8 @@ public final class VgPassive {
 
         DlcBuffs.remove(mob, VgBuffs.PAINT);
         VgProf.addPigment(player, 6);
-        DlcFx.burst()
-                .at(mob.m_20185_(), mob.m_20186_() + 1.0, mob.m_20189_())
-                .color(yellow ? 0xF2C230 : 0x1F3F8F)
-                .count(40)
-                .spawnRadius(1.6f)
-                .life(24)
-                .size(0.45f)
-                .emit(mob.m_9236_());
+        PaintVfxNetwork.detonate(player, mob, yellow,
+                4.0 + (!yellow && VgTalents.has(player, VgTalents.STARRY_RIVER) ? 2.0 : 0.0));
         return true;
     }
 

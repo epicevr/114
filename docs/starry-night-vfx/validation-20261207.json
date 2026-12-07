@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "artifacts": {
+    "full": {
+      "bytes": 19138569,
+      "sha256": "23209d96d15ca6237dd6d81e6114bf0a622f3759dfd20e5b6a5c8e413c892569"
+    },
+    "lab": {
+      "bytes": 18938674,
+      "sha256": "511311b0e1bcb773c412e2397f2e2ad32221fe9b998c79ee586bbf5dc9769ad5"
+    }
+  },
+  "build": {
+    "java": "17.0.1",
+    "forge": "47.4.23",
+    "fullSourceFiles": 36,
+    "labSourceFiles": 18,
+    "rebuiltDuringGitSync": true,
+    "hashesMatchVerifiedCandidates": true
+  },
+  "checks": {
+    "paintNetworkAssertions": 1691,
+    "easterAssertions": 1659,
+    "wireCombinations": 24,
+    "lotteryTrials": 200000,
+    "lotteryHits": 20019,
+    "legacyNetworkClassesIdentical": 7,
+    "clientClassLoadAttempts": 0
+  },
+  "productionGlsl": {
+    "passed": true,
+    "fullSha256": "23209d96d15ca6237dd6d81e6114bf0a622f3759dfd20e5b6a5c8e413c892569",
+    "productionShaderSha256": "824a8416d785be9dd928c8e4fbd94b2e8725b07d8261e15bad418c4717cd4b2c",
+    "cases": [
+      {
+        "name": "blue-night",
+        "portraitPixels": 161683,
+        "depthIdentical": true,
+        "horizonIdentical": true,
+        "entranceHiddenIdentical": true
+      },
+      {
+        "name": "blue-day",
+        "portraitPixels": 162952,
+        "depthIdentical": true,
+        "horizonIdentical": true,
+        "entranceHiddenIdentical": true
+      },
+      {
+        "name": "yellow-night",
+        "portraitPixels": 160880,
+        "depthIdentical": true,
+        "horizonIdentical": true,
+        "entranceHiddenIdentical": true
+      },
+      {
+        "name": "yellow-day",
+        "portraitPixels": 162203,
+        "depthIdentical": true,
+        "horizonIdentical": true,
+        "entranceHiddenIdentical": true
+      }
+    ],
+    "shaderFrames": 162,
+    "providerImages": {
+      "naiwa_day.png": {
+        "size": [
+          1254,
+          1254
+        ],
+        "sha256": "22a3afcbbae816b3f9c5e2a6bf467e1b12ca593feec20a8c92814db164afec46"
+      },
+      "naiwa_night.png": {
+        "size": [
+          1024,
+          1024
+        ],
+        "sha256": "de856a65d4a86518f7eea68c2ffd6c17d390d59de54d16afd5f707c7fac321fc"
+      }
+    },
+    "boundary": "Actual production GLSL on local OpenGL; controlled sky/depth fixture, native Minecraft checked separately."
+  },
+  "native": {
+    "passed": true,
+    "restored": true,
+    "exitCode": 0,
+    "newSnapshots": 0,
+    "probe": {
+      "scope": "blue-yellow-standard-low-and-combat",
+      "frames": 2421,
+      "activeFrames": 1482,
+      "combatFrames": 304,
+      "glErrorFrames": 0,
+      "terrainGroundSamples": 10484,
+      "terrainInvalidGround": 0,
+      "terrainAnchorMaxError": 0.0,
+      "canvasDepthMutationFrames": 0,
+      "canvasFullDepthAudits": 4,
+      "canvasFullDepthMutationFrames": 0,
+      "canvasEntitySamples": 26,
+      "canvasEntityVisibleSamples": 26,
+      "easterActualClientCommands": [
+        "starryvfx easter night",
+        "starryvfx easter day",
+        "starryvfx stop"
+      ],
+      "easterCommandsPassed": true,
+      "easterClientSamples": [
+        0,
+        122,
+        142,
+        118,
+        277
+      ],
+      "easterLegacyHeartbeatPreserved": [
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "easterActualLotteryStage1": 0,
+      "easterActualLotteryStage2": 0,
+      "easterActualLotteryStage3": 0,
+      "easterActualLotteryStage4": 0,
+      "easterForcedCoverageStage1": 2,
+      "easterForcedCoverageStage2": 1,
+      "easterForcedCoverageStage3": 2,
+      "easterForcedCoverageStage4": 1,
+      "passed": true,
+      "disconnectReturned": true,
+      "integratedServerStopped": true
+    },
+    "sourceReportSha256": "ddd3fce1df33739fee130a6c99e911bb120c760036908124b9cee81194444cfc"
+  },
+  "boundaries": [
+    "The native images were forced by a separate test mod after successful normal casts to cover all four cases. The four natural rolls were all NONE.",
+    "Seeded sampling tests the production selector independently; native rendering does not establish a natural hit-rate estimate.",
+    "Native checks kept Oculus loader and disabled shader packs. Remote multiplayer, enabled third-party shader packs, transparency combinations and all multi-domain overlaps remain untested.",
+    "This Git sync rebuilt and checked codecs without launching Minecraft or deploying the candidate."
+  ],
+  "unusedAssetCleanup": {
+    "removedFiles": 5,
+    "removedSourceBytes": 7299719,
+    "full": {
+      "bytes": 11942834,
+      "sha256": "c7b4ebed89df2462b42ac3cd14e018d51913c5b2d5eb75db93a3825b0d1c2866",
+      "jarEntriesRemoved": [
+        "assets/vangogh/textures/vfx/brush_atlas.png",
+        "assets/vangogh/textures/vfx/oils/celestial_marks.png",
+        "assets/vangogh/textures/vfx/oils/day_brush.png",
+        "assets/vangogh/textures/vfx/oils/landscape_motifs.png",
+        "assets/vangogh/textures/vfx/oils/night_brush.png"
+      ],
+      "retainedTextEntriesWithOnlyLfNormalization": [
+        "assets/vangogh/shaders/core/starry_pigment.fsh",
+        "assets/vangogh/shaders/core/starry_post_emission.fsh",
+        "assets/vangogh/sounds.json",
+        "assets/vangogh/textures/vfx/oil_atlas.png.mcmeta"
+      ],
+      "buildSourceFingerprintChanged": true,
+      "addedEntries": [],
+      "identicalClassFiles": 74,
+      "allRetainedRuntimeResourceContentIdenticalAfterLfNormalization": true,
+      "savedJarBytes": 7195735
+    },
+    "lab": {
+      "bytes": 11742929,
+      "sha256": "7354ad94f20f102e06e2c045dfff11fe81ef526ad12fea9ae7ae02da99c61d37",
+      "jarEntriesRemoved": [
+        "assets/vangogh/textures/vfx/brush_atlas.png",
+        "assets/vangogh/textures/vfx/oils/celestial_marks.png",
+        "assets/vangogh/textures/vfx/oils/day_brush.png",
+        "assets/vangogh/textures/vfx/oils/landscape_motifs.png",
+        "assets/vangogh/textures/vfx/oils/night_brush.png"
+      ],
+      "retainedTextEntriesWithOnlyLfNormalization": [
+        "assets/vangogh/shaders/core/starry_pigment.fsh",
+        "assets/vangogh/shaders/core/starry_post_emission.fsh",
+        "assets/vangogh/sounds.json",
+        "assets/vangogh/textures/vfx/oil_atlas.png.mcmeta"
+      ],
+      "buildSourceFingerprintChanged": true,
+      "addedEntries": [],
+      "identicalClassFiles": 40,
+      "allRetainedRuntimeResourceContentIdenticalAfterLfNormalization": true,
+      "savedJarBytes": 7195745
+    },
+    "nativeEvidenceInheritedForByteIdenticalClassesAndRuntimeContent": true,
+    "nativeGameRerun": false
+  }
+}

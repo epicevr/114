@@ -1,0 +1,300 @@
+{
+  "date": "2026-12-07",
+  "scope": "All newly added runtime assets relative to the original collaboration baseline; pre-existing upstream icons and documentation images retained.",
+  "retainedRuntimeAssets": [
+    {
+      "path": "shaders/core/starry_canvas.fsh",
+      "bytes": 3646,
+      "sha256": "824a8416d785be9dd928c8e4fbd94b2e8725b07d8261e15bad418c4717cd4b2c",
+      "consumers": [
+        "StarryDomainCanvas.register: StarryPostProcess.read/link"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_pigment.fsh",
+      "bytes": 1124,
+      "sha256": "e3199838638242ce99fed10aa23f9dbaf7fd11264cc7fb5d62908000915c3009",
+      "consumers": [
+        "StarryPigmentShader.register: vangogh:starry_pigment and shader JSON dependencies"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_pigment.json",
+      "bytes": 943,
+      "sha256": "6be3ca6db09f5217e6f7f95e28a67e50083c3bd6f78ca26d60c1961a8de42db9",
+      "consumers": [
+        "StarryPigmentShader.register: vangogh:starry_pigment and shader JSON dependencies"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_pigment.vsh",
+      "bytes": 631,
+      "sha256": "b324d21d542a4511a0cbec241e9588d5ef76cd8977c671688998bd06d8301e9c",
+      "consumers": [
+        "StarryPigmentShader.register: vangogh:starry_pigment and shader JSON dependencies"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_post_blur.fsh",
+      "bytes": 522,
+      "sha256": "b2cbb4b2be6eee7560900f49e1afacd7043350f2162025322f402ce09a728bff",
+      "consumers": [
+        "StarryPostProcess.register loads this even with post passes disabled by default"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_post_composite.fsh",
+      "bytes": 194,
+      "sha256": "a633c8f6985ef54bf4bef9fdb54ed8955d2506273d945026309d2da3ad7f49e6",
+      "consumers": [
+        "StarryPostProcess.register loads this even with post passes disabled by default"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_post_emission.fsh",
+      "bytes": 2129,
+      "sha256": "bd96e482ef6e60724af08ea990cdbb87e937d20c22a89e9fb5e619b4da63e441",
+      "consumers": [
+        "StarryPostProcess.register loads this even with post passes disabled by default"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_post_emission.json",
+      "bytes": 758,
+      "sha256": "e45758e330776c624d01fad30dc5a791a21656447fe3925fac9927b814074f23",
+      "consumers": [
+        "StarryPostProcess.register loads this even with post passes disabled by default"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_post_emission.vsh",
+      "bytes": 276,
+      "sha256": "9d7773854cbf0a730967cd87754da4b641ac0b9954cca86accfd16f9286fdea6",
+      "consumers": [
+        "StarryPostProcess.register loads this even with post passes disabled by default"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_post_fullscreen.vsh",
+      "bytes": 175,
+      "sha256": "568e61a56764b55f4fc2ea17235356d3afc598943ffae7db841ec9ae00361e02",
+      "consumers": [
+        "StarryDomainCanvas.register: StarryPostProcess.read/link"
+      ]
+    },
+    {
+      "path": "shaders/core/starry_post_light.fsh",
+      "bytes": 1617,
+      "sha256": "a5cf5d3ecbbc0a9ed4cb84c2d8a1c8361a9c05d8422d9c80864a6d0d246259e8",
+      "consumers": [
+        "StarryPostProcess.register loads this even with post passes disabled by default"
+      ]
+    },
+    {
+      "path": "sounds.json",
+      "bytes": 1225,
+      "sha256": "815fe2a157f8c9e8f68c6d2e1c54b84df7a162800f1086ceafb770123c167c04",
+      "consumers": [
+        "Minecraft sound-event registry; StarryAtmosphere.SceneSound"
+      ]
+    },
+    {
+      "path": "sounds/starry/brush.ogg",
+      "bytes": 25912,
+      "sha256": "78bfa5fa6648da775bf46420344d9205e66182b550413c94bfd64d3cb2408a28",
+      "consumers": [
+        "sounds.json: starry.brush",
+        "StarryAtmosphere.java: NAMES/CUES"
+      ]
+    },
+    {
+      "path": "sounds/starry/crack.ogg",
+      "bytes": 28757,
+      "sha256": "f2f7d5178a69dd9c00e91c71e4a5f71f05633306984d4bb75e69240e7b6e4e9e",
+      "consumers": [
+        "sounds.json: starry.crack",
+        "StarryAtmosphere.java: NAMES/CUES"
+      ]
+    },
+    {
+      "path": "sounds/starry/exit.ogg",
+      "bytes": 19975,
+      "sha256": "59488d0d87fc71f4e05841af62f8f713f037c2449d31c490185a5d895a463daa",
+      "consumers": [
+        "sounds.json: starry.exit",
+        "StarryAtmosphere.java: exit lifecycle sound"
+      ]
+    },
+    {
+      "path": "sounds/starry/galaxy.ogg",
+      "bytes": 37997,
+      "sha256": "4ad8f8a70d59c1ac4f63e609056b84d609b28fbe9540b630d8571351a8d30e73",
+      "consumers": [
+        "sounds.json: starry.galaxy",
+        "StarryAtmosphere.java: NAMES/CUES"
+      ]
+    },
+    {
+      "path": "sounds/starry/idle.ogg",
+      "bytes": 55000,
+      "sha256": "9aa10a03a04f6409b2a63ee382a765cf468f3d7293732f5c1c371bd14c74d01c",
+      "consumers": [
+        "sounds.json: starry.idle",
+        "StarryAtmosphere.java: idle lifecycle sound"
+      ]
+    },
+    {
+      "path": "sounds/starry/inhale.ogg",
+      "bytes": 24621,
+      "sha256": "2d3a65cb95ce8bf4a5e3dea85b9e1099f055eeb8d320262caaecbb3ea4c1b5a4",
+      "consumers": [
+        "sounds.json: starry.inhale",
+        "StarryAtmosphere.java: NAMES/CUES"
+      ]
+    },
+    {
+      "path": "sounds/starry/settle.ogg",
+      "bytes": 23000,
+      "sha256": "0aa056df76891a4360defe206fe330ad3027af2986401855546a8a7dd72d0e52",
+      "consumers": [
+        "sounds.json: starry.settle",
+        "StarryAtmosphere.java: NAMES/CUES"
+      ]
+    },
+    {
+      "path": "sounds/starry/village.ogg",
+      "bytes": 30212,
+      "sha256": "c034b4875dcef722d566067a963d40484faf02da75e1ba95afd26bbe39822aac",
+      "consumers": [
+        "sounds.json: starry.village",
+        "StarryAtmosphere.java: NAMES/CUES"
+      ]
+    },
+    {
+      "path": "textures/vfx/easter/naiwa_day.png",
+      "bytes": 3400492,
+      "sha256": "22a3afcbbae816b3f9c5e2a6bf467e1b12ca593feec20a8c92814db164afec46",
+      "consumers": [
+        "StarryDomainCanvas.java: DAY"
+      ]
+    },
+    {
+      "path": "textures/vfx/easter/naiwa_night.png",
+      "bytes": 2820190,
+      "sha256": "de856a65d4a86518f7eea68c2ffd6c17d390d59de54d16afd5f707c7fac321fc",
+      "consumers": [
+        "StarryDomainCanvas.java: NIGHT"
+      ]
+    },
+    {
+      "path": "textures/vfx/knife_mask.png",
+      "bytes": 139782,
+      "sha256": "6b090ff8b3fca0294aa73b887db16dd84288ef70d86a84e7b7133e3ec6d82096",
+      "consumers": [
+        "PaintCombatRenderer.java: KNIFE_MASK"
+      ]
+    },
+    {
+      "path": "textures/vfx/oil_atlas.png",
+      "bytes": 5074572,
+      "sha256": "1de8920fd115a49583e6a4afcd90b1d723ca80a038f61a3483ce8e1075a25eb2",
+      "consumers": [
+        "StarryRenderer.java: ATLAS",
+        "PaintCombatRenderer.java: ATLAS",
+        "StarryDomainCanvas.java: PigmentAtlas binding"
+      ]
+    },
+    {
+      "path": "textures/vfx/oil_atlas.png.mcmeta",
+      "bytes": 58,
+      "sha256": "6de2cb00c45ccc7edc47a8ebac73b003af81877efa31c755e2ee89adb97e0f0f",
+      "consumers": [
+        "Minecraft texture metadata companion of oil_atlas.png; blur/clamp"
+      ]
+    }
+  ],
+  "removedFromCurrentTree": [
+    {
+      "path": "src/main/resources/assets/vangogh/textures/vfx/brush_atlas.png",
+      "bytes": 56694,
+      "sha256": "4a13d8d6f4f040fc370578abeea67dddb810a0af8ea4082bec39da3d2f2260ef",
+      "reason": "No production Java/GLSL/sound/model/texture reference; obsolete source sheet or procedural atlas. Local generation/history input retained outside the repository."
+    },
+    {
+      "path": "src/main/resources/assets/vangogh/textures/vfx/oils/celestial_marks.png",
+      "bytes": 1664843,
+      "sha256": "4e0d44bc37a0b0cbfa48ddac3d04a1e568db4af081d91e7c76b6aebe09ebc5aa",
+      "reason": "No production Java/GLSL/sound/model/texture reference; obsolete source sheet or procedural atlas. Local generation/history input retained outside the repository."
+    },
+    {
+      "path": "src/main/resources/assets/vangogh/textures/vfx/oils/day_brush.png",
+      "bytes": 1743177,
+      "sha256": "a842cef252d8c20127894074d2303ee2af9fcd981cd0ea78211454b172adb1d0",
+      "reason": "No production Java/GLSL/sound/model/texture reference; obsolete source sheet or procedural atlas. Local generation/history input retained outside the repository."
+    },
+    {
+      "path": "src/main/resources/assets/vangogh/textures/vfx/oils/landscape_motifs.png",
+      "bytes": 1598172,
+      "sha256": "3c1b12d97ad13998e8c73e2d05b1a30a03fd4608575a0ae45077c21c9afd2381",
+      "reason": "No production Java/GLSL/sound/model/texture reference; obsolete source sheet or procedural atlas. Local generation/history input retained outside the repository."
+    },
+    {
+      "path": "src/main/resources/assets/vangogh/textures/vfx/oils/night_brush.png",
+      "bytes": 2236833,
+      "sha256": "ad6e88b3265acc0ae0bfff66b881330752ee36b3bc50152f70ab6b605b8ae5fe",
+      "reason": "No production Java/GLSL/sound/model/texture reference; obsolete source sheet or procedural atlas. Local generation/history input retained outside the repository."
+    }
+  ],
+  "removedSourceBytes": 7299719,
+  "allNewRuntimeAssetsHaveConsumers": true,
+  "missingDirectTextureOrSoundReferences": [],
+  "localBackupRetained": true,
+  "imageVisualReadsDuringAudit": 0,
+  "historyNote": "The initial collaboration commit was already pushed before the cleanup instruction. A forward cleanup commit removes these files from the current branch; it does not rewrite published Git history.",
+  "trimmedJarComparison": {
+    "vangogh-0.1.0.jar": {
+      "bytes": 11942834,
+      "sha256": "c7b4ebed89df2462b42ac3cd14e018d51913c5b2d5eb75db93a3825b0d1c2866",
+      "jarEntriesRemoved": [
+        "assets/vangogh/textures/vfx/brush_atlas.png",
+        "assets/vangogh/textures/vfx/oils/celestial_marks.png",
+        "assets/vangogh/textures/vfx/oils/day_brush.png",
+        "assets/vangogh/textures/vfx/oils/landscape_motifs.png",
+        "assets/vangogh/textures/vfx/oils/night_brush.png"
+      ],
+      "retainedTextEntriesWithOnlyLfNormalization": [
+        "assets/vangogh/shaders/core/starry_pigment.fsh",
+        "assets/vangogh/shaders/core/starry_post_emission.fsh",
+        "assets/vangogh/sounds.json",
+        "assets/vangogh/textures/vfx/oil_atlas.png.mcmeta"
+      ],
+      "buildSourceFingerprintChanged": true,
+      "addedEntries": [],
+      "identicalClassFiles": 74,
+      "allRetainedRuntimeResourceContentIdenticalAfterLfNormalization": true,
+      "savedJarBytes": 7195735
+    },
+    "vangogh-starry-vfx-lab-0.1.0.jar": {
+      "bytes": 11742929,
+      "sha256": "7354ad94f20f102e06e2c045dfff11fe81ef526ad12fea9ae7ae02da99c61d37",
+      "jarEntriesRemoved": [
+        "assets/vangogh/textures/vfx/brush_atlas.png",
+        "assets/vangogh/textures/vfx/oils/celestial_marks.png",
+        "assets/vangogh/textures/vfx/oils/day_brush.png",
+        "assets/vangogh/textures/vfx/oils/landscape_motifs.png",
+        "assets/vangogh/textures/vfx/oils/night_brush.png"
+      ],
+      "retainedTextEntriesWithOnlyLfNormalization": [
+        "assets/vangogh/shaders/core/starry_pigment.fsh",
+        "assets/vangogh/shaders/core/starry_post_emission.fsh",
+        "assets/vangogh/sounds.json",
+        "assets/vangogh/textures/vfx/oil_atlas.png.mcmeta"
+      ],
+      "buildSourceFingerprintChanged": true,
+      "addedEntries": [],
+      "identicalClassFiles": 40,
+      "allRetainedRuntimeResourceContentIdenticalAfterLfNormalization": true,
+      "savedJarBytes": 7195745
+    }
+  }
+}

@@ -6,6 +6,9 @@
   "mixins": [
     "VgRouteMapMixin"
   ],
+  "client": [
+    "StarrySoundEngineMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
