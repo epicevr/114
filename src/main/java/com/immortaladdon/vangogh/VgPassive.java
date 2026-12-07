@@ -103,7 +103,4 @@ public final class VgPassive {
         return true;
     }
 
-    public static void clearCooldown() {
-        READY.clear();
-    }
 }

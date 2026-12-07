@@ -4,7 +4,6 @@ import com.immortaldlc.api.DlcRegistrar;
 import com.tearhpi.immortal.attribute.ModAttributes;
 import com.tearhpi.immortal.client.tooltip.ImmortalRarity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** 11 件收藏品（id 200000 起）。 */
 public final class VgTreasures {

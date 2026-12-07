@@ -14,7 +14,7 @@ public final class VgBuffs {
     public static DlcEffect SELF_PORTRAIT;
     /** 减益：移动速度 −30%（星夜降临开场「时间被抽空」）。 */
     public static DlcEffect TIME_STALL;
-    /** 减益：星夜领域「涂抹」，每层 −10% 生命值上限。 */
+    /** 减益：星夜领域「涂抹」，每层 −5% 生命值上限。 */
     public static DlcEffect SMEAR;
 
     private VgBuffs() {
@@ -63,7 +63,7 @@ public final class VgBuffs {
         // 「涂抹」：星夜领域叠层，每层压低 10% 生命值上限（对 BOSS 不生效，由 VgDomain 过滤）
         SMEAR = r.effect("smear")
                 .title("涂抹")
-                .description("每次叠加消磨目标 10% 生命值上限（最多 8 层）；每秒 7% 概率直接清空生命值。")
+                .description("每次叠加消磨目标 5% 生命值上限（最多 8 层）；每次叠层 5% 概率直接清空生命值。")
                 .harmful(true)
                 .color(0x1F3F8F)
                 .maxLevel(8)

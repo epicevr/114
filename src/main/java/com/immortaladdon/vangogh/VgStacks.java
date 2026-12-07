@@ -84,12 +84,6 @@ public final class VgStacks {
         VgNetwork.sync(player);
     }
 
-    public static void clearAll(ServerPlayer player) {
-        MAP.remove(player.m_20148_());
-        apply(player);
-        VgNetwork.sync(player);
-    }
-
     /** 每秒（或更频繁）检查星河是否过期。 */
     public static void tick(MinecraftServer server) {
         if (server == null) {

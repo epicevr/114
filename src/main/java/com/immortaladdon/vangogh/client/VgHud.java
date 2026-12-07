@@ -26,7 +26,6 @@ public final class VgHud {
     private static final int BLUE = 0xFF1F3F8F;
     private static final int DEEP = 0xD90C1424;
     private static final int TEXT = 0xFFF5F1E6;
-    private static final int TEXT_DIM = 0x99A9B4C9;
     private static final int TRACK = 0xFF16203A;
     private static final ResourceLocation WARMTH_ICON =
             new ResourceLocation("vangogh", "textures/mob_effect/warmth.png");

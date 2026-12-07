@@ -95,31 +95,6 @@ public final class PaintedDomain {
             }
         }
     }
-    /** Closed hemisphere; the textured shell rests over paint instead of uncovered world sky. */
-    private void paintedSky(){
-        int segments=s.lowQuality?40:64,rows=s.lowQuality?8:12;
-        double fade=on(24,74)*s.layer(.28,1);
-        if(fade<.0001)return;
-        for(int layer=0;layer<2;layer++)for(int row=0;row<rows;row++)for(int j=0;j<segments;j++){
-            double a0=j*TAU/segments,a1=(j+1)*TAU/segments,e0=-.20+row*(PI*.5+.20)/rows,e1=-.20+(row+1)*(PI*.5+.20)/rows;
-            double rr=r*(layer==0?2.28:2.24);
-            double t0=j/(double)segments,t1=(j+1.0)/segments;
-            double horizon=1-smooth(span((e0+e1)*.5,.02,.90)),warm=s.yellow?1-smooth(span(s.exit,.05,.85)):0;
-            double red=layer==0?mix(.039+.055*horizon,.08+.07*horizon,warm):mix(.23,.54,warm);
-            double green=layer==0?mix(.067+.075*horizon,.29+.12*horizon,warm):mix(.23,.54,warm);
-            double blue=layer==0?mix(.18+.10*horizon,.40+.12*horizon,warm):mix(.23,.54,warm);
-            int begin=s.frame.alpha.vertexCount;
-            s.quad(layer==0?OilBrush.WHITE:OilBrush.BLUE,Math.sin(a0)*Math.cos(e0)*rr,1.62+Math.sin(e0)*rr,Math.cos(a0)*Math.cos(e0)*rr,
-                Math.sin(a1)*Math.cos(e0)*rr,1.62+Math.sin(e0)*rr,Math.cos(a1)*Math.cos(e0)*rr,
-                Math.sin(a1)*Math.cos(e1)*rr,1.62+Math.sin(e1)*rr,Math.cos(a1)*Math.cos(e1)*rr,
-                Math.sin(a0)*Math.cos(e1)*rr,1.62+Math.sin(e1)*rr,Math.cos(a0)*Math.cos(e1)*rr,
-                t0,t1,row/(double)rows,(row+1.0)/rows,red,green,blue,fade*(layer==0?.72:.62));
-            for(int v=begin;v<s.frame.alpha.vertexCount;v++){
-                double el=(v-begin==2||v-begin==4||v-begin==5)?e1:e0;
-                s.frame.alpha.vertices[v*9+8]*=(float)smooth(span(el,-.20,-.08));
-            }
-        }
-    }
     /** Separate radial landforms create parallax and overlapping silhouettes on every side. */
     private void horizonDepth(){
         int sectors=s.lowQuality?48:72,rings=s.lowQuality?4:6;

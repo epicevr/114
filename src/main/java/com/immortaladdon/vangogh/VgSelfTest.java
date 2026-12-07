@@ -11,7 +11,6 @@ import com.tearhpi.immortal.enemy.EnemyRegistry;
 import com.tearhpi.immortal.profession.Profession;
 import com.tearhpi.immortal.profession.ProfessionService;
 import com.tearhpi.immortal.profession.Talent;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.server.level.ServerPlayer;

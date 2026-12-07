@@ -1,6 +1,5 @@
 package com.immortaladdon.vangogh;
 
-import com.immortaldlc.api.DlcFx;
 import com.immortaldlc.core.DlcBuffs;
 import com.immortaldlc.core.DlcCombat;
 import com.immortaldlc.core.DlcEffects;
@@ -85,11 +84,6 @@ public final class VgDomain {
         MinecraftServer server = player.m_20194_();
         Map<UUID, Dom> domains = server == null ? null : ACTIVE.get(server);
         return domains == null ? null : domains.get(player.m_20148_());
-    }
-
-    public static boolean isYellow(ServerPlayer player) {
-        Dom d = get(player);
-        return d != null && d.yellow;
     }
 
     public static boolean inside(ServerPlayer player, Dom d) {
@@ -227,7 +221,7 @@ public final class VgDomain {
                 DlcBuffs.apply(enemy, VgBuffs.TIME_STALL, 1.0, 1);
             }
         }
-        // 「涂抹」：领域内每 1.5s 叠 1 层（最高 8 层），每层 −10% 生命上限；每秒 7% 概率直接清空生命。BOSS 免疫
+        // 「涂抹」：领域内每 1.5s 叠 1 层（最高 8 层），每层 −5% 生命上限；每次叠层 5% 概率直接清空生命。BOSS 免疫
         if (now >= d.nextSmear) {
             d.nextSmear = now + 30L;
             for (LivingEntity enemy : Mc.enemiesIn(player, d.radius)) {
@@ -239,7 +233,7 @@ public final class VgDomain {
                 // 直接消磨生命上限：同时压 原版 MAX_HEALTH 与本体的 IMMORTAL_MAX_HEALTH
                 int smearLevel = DlcBuffs.level(enemy, VgBuffs.SMEAR);
                 if (smearLevel > 0) {
-                    double amount = -0.10 * Math.min(8, smearLevel);
+                    double amount = -0.05 * Math.min(8, smearLevel);
                     AttributeInstance vanillaHp = enemy.m_21051_(
                             net.minecraft.world.entity.ai.attributes.Attributes.f_22276_);
                     if (vanillaHp != null) {
@@ -256,7 +250,7 @@ public final class VgDomain {
                     }
 
                 }
-                if (player.m_9236_().f_46441_.m_188501_() < 0.07F) {
+                if (player.m_9236_().f_46441_.m_188501_() < 0.05F) {
                     DlcCombat.hitSkill(player, enemy, element(d), 9999.0);
                 }
             }
@@ -417,10 +411,6 @@ public final class VgDomain {
     }
 
     /** 供状态刷新使用：玩家是否处在任意有效领域内。 */
-    public static Dom domOf(ServerPlayer player) {
-        return get(player);
-    }
-
     static void clear(MinecraftServer server) {
         Map<UUID, Dom> domains = ACTIVE.remove(server);
         if (domains != null) for (Dom d : domains.values()) stopVfx(d);
