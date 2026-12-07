@@ -36,7 +36,7 @@ public final class VgTalents {
                 "星夜领域内，敌人每秒额外叠加 1 层色斑；引爆溅射半径 +2 格；领域内友方暴击率 +15%。");
         SUNFLOWER = define(r, "sunflower", "向日葵", 6, true, "伤害,暴击",
                 "向日葵领域期间攻击 +20%、攻击速度 +8%；光形态引爆伤害再 +40%，并额外回复 5% 生命；颜料上限 +30。");
-        SELF_PORTRAIT = define(r, "self_portrait", "自画像·割耳", 6, true, "生存,暴击",
+        SELF_PORTRAIT = define(r, "self_portrait", "自画像·1889", 6, true, "生存,暴击",
                 "生命首次低于 40% 时自动触发（每场战斗一次）：获得 60 点颜料，8s 内引爆必定暴击且伤害翻倍，"
                         + "并获得 20% 最大生命的护盾；代价：本局最大生命 −10%。");
 

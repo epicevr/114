@@ -81,7 +81,7 @@ public final class VgEvents {
             DlcStats.set(p, ModAttributes.IMMORTAL_MAX_HEALTH.get(), "vg_self_cost",
                     -0.10, AttributeModifier.Operation.MULTIPLY_TOTAL);
             p.m_5661_(net.minecraft.network.chat.Component.m_237113_(
-                    "§6自画像·割耳：以生命换一笔重涂。"), true);
+                    "§6自画像·1889：以生命换一笔重涂。"), true);
         }
     }
 

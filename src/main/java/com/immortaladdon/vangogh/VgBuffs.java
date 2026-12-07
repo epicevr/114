@@ -12,7 +12,7 @@ public final class VgBuffs {
     public static DlcEffect PAINT;
     /** 增益：每层光/暗伤害 +3%。 */
     public static DlcEffect GALAXY;
-    /** 增益：暴击率 +100、暴击伤害 +100%（自画像·割耳）。 */
+    /** 增益：暴击率 +100、暴击伤害 +100%（自画像·1889）。 */
     public static DlcEffect SELF_PORTRAIT;
     /** 减益：移动速度 −30%（星夜降临开场「时间被抽空」）。 */
     public static DlcEffect TIME_STALL;
@@ -51,7 +51,7 @@ public final class VgBuffs {
                 .register();
 
         SELF_PORTRAIT = r.effect("self_portrait")
-                .title("自画像·割耳")
+                .title("自画像·1889")
                 .description("引爆必定暴击且伤害翻倍。")
                 .color(0xF5F1E6)
                 .maxLevel(1)
