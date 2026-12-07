@@ -21,6 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 /** 「星夜 / 向日葵」领域：玩法由原回调驱动，蓝色演出独立同步。 */
@@ -42,6 +43,7 @@ public final class VgDomain {
         long nextGalaxy;
         long nextPurify;
         long nextFx;
+        long nextSmear;
         double radius;
         int level;
         boolean yellow;
@@ -141,6 +143,7 @@ public final class VgDomain {
         d.nextGalaxy = now;
         d.nextPurify = now;
         d.nextFx = now;
+        d.nextSmear = now;
         active(server).put(id, d);
         syncVfx(player, d, now);
 
@@ -166,6 +169,24 @@ public final class VgDomain {
 
     private static DamageElement element(Dom d) {
         return d.yellow ? DamageElement.LIGHT : DamageElement.DARKNESS;
+    }
+
+    /** BOSS 判定：本体 LEADER 级敌人 + 原版两个 BOSS。 */
+    private static boolean isBoss(LivingEntity enemy) {
+        if (enemy instanceof net.minecraft.world.entity.boss.wither.WitherBoss
+                || enemy instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+            return true;
+        }
+        if (!(enemy instanceof Mob mob)) {
+            return false;
+        }
+        try {
+            com.tearhpi.immortal.enemy.EnemyDefinition def =
+                    com.tearhpi.immortal.enemy.EnemyRegistry.of(mob);
+            return def != null && def.rank() == com.tearhpi.immortal.enemy.EnemyRank.LEADER;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     // ---------------------------------------------------------------- tick
@@ -197,6 +218,20 @@ public final class VgDomain {
                         Math.min(VgBuffs.PAINT.maxLevel(), marks));
                 PaintVfxNetwork.mark(player, enemy);
                 DlcBuffs.apply(enemy, VgBuffs.TIME_STALL, 1.0, 1);
+            }
+        }
+        // 「涂抹」：领域内每 1.5s 叠 1 层（最高 8 层），每层 −10% 生命上限；每秒 7% 概率直接清空生命。BOSS 免疫
+        if (!d.yellow && now >= d.nextSmear) {
+            d.nextSmear = now + 30L;
+            for (LivingEntity enemy : Mc.enemiesIn(player, d.radius)) {
+                if (isBoss(enemy)) {
+                    continue;
+                }
+                DlcBuffs.apply(enemy, VgBuffs.SMEAR, 6.0,
+                        Math.min(VgBuffs.SMEAR.maxLevel(), DlcBuffs.level(enemy, VgBuffs.SMEAR) + 1));
+                if (player.m_9236_().f_46441_.m_188501_() < 0.07F) {
+                    DlcCombat.hitSkill(player, enemy, element(d), 9999.0);
+                }
             }
         }
         if (!d.yellow && now >= d.nextHeal) {

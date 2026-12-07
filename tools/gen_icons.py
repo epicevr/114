@@ -96,8 +96,13 @@ def talent(key):
         "irises":         ("irises",             0.58, 0.55, 0.70),   # 鸢尾花
         "cypress":        ("cypresses",          0.46, 0.50, 0.66),   # 柏树
         "cafe":           ("cafe_night",         0.52, 0.44, 0.74),   # 夜间露天咖啡座
-        "skill":          ("wheatfield_cypresses", 0.50, 0.45, 0.70),   # 主动技能（上一版）
+        "skill":          ("moon", 0.0, 0.0, 0.0),   # 主动技能：天空中的月亮
     }
+    if key == "skill":              # 主动技能：天空中的月亮（atlas 母题）
+        c = painted_bg(S, (0, 0), 0.38)
+        paste(c, cell(0, 1), 0.5, 0.48, 0.86)
+        return edge_ink(c.convert("RGBA"))
+
     if key in PHOTO_MAP:
         work, cx, cy, z = PHOTO_MAP[key]
         c = photo(work, cx, cy, z).filter(ImageFilter.SMOOTH)
@@ -136,6 +141,13 @@ def buff(key):
     return c.convert("RGB") if c.mode != "RGB" else c
 
 
+def debuff_icon():
+    S = 32
+    c = painted_bg(S, (0, 0), 0.34, tint=(20, 16, 40))
+    paste(c, cell(2, 1), 0.5, 0.5, 0.92, 0.98)
+    return c.convert("RGB")
+
+
 TALENTS = ["starry_river", "sunflower", "self_portrait", "crows", "bedroom",
            "absinthe", "irises", "cypress", "rhone", "cafe"]
 BUFFS = ["paint_mark", "galaxy", "self_portrait", "time_stall", "warmth"]
@@ -150,6 +162,7 @@ def main():
     talent("skill").convert("RGB").save(os.path.join(RES_TALENT, "vangogh_skill.png"))
     for k in BUFFS:
         buff(k).save(os.path.join(RES_BUFF, k + ".png"))
+    debuff_icon().save(os.path.join(RES_BUFF, "smear.png"))
     print("icons written:", len(TALENTS) + 2, "talents +", len(BUFFS), "buffs")
 
 

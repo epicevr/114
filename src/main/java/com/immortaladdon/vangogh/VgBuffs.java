@@ -18,6 +18,8 @@ public final class VgBuffs {
     public static DlcEffect TIME_STALL;
     /** 增益：每层受到伤害 −4%（夜间露天咖啡座的暖意）。 */
     public static DlcEffect WARMTH;
+    /** 减益：星夜领域「涂抹」，每层 −10% 生命值上限。 */
+    public static DlcEffect SMEAR;
 
     private VgBuffs() {
     }
@@ -43,6 +45,7 @@ public final class VgBuffs {
                 .description("每层使光/暗伤害 +3%。")
                 .color(0x1F3F8F)
                 .maxLevel(6)
+                .invisible()
                 .icon("vangogh:textures/mob_effect/galaxy.png")
                 .attribute(ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT, 0.03,
                         AttributeModifier.Operation.MULTIPLY_TOTAL)
@@ -83,6 +86,18 @@ public final class VgBuffs {
                 .icon("vangogh:textures/mob_effect/warmth.png")
                 .attribute(ModAttributes.IMMORTAL_PLAYER_EXTRA_PROTECTION, -0.04,
                         AttributeModifier.Operation.ADDITION)
+                .register();
+
+        // 「涂抹」：星夜领域叠层，每层压低 10% 生命值上限（对 BOSS 不生效，由 VgDomain 过滤）
+        SMEAR = r.effect("smear")
+                .title("涂抹")
+                .description("每层减少 10% 生命值上限；每秒 7% 概率直接清空生命值。")
+                .harmful(true)
+                .color(0x1F3F8F)
+                .maxLevel(8)
+                .icon("vangogh:textures/mob_effect/smear.png")
+                .attribute(() -> net.minecraft.world.entity.ai.attributes.Attributes.f_22276_, -0.10,
+                        AttributeModifier.Operation.MULTIPLY_TOTAL)
                 .register();
     }
 }
