@@ -103,6 +103,7 @@ def talent(key):
         c = photo(work, cx, cy, z).filter(ImageFilter.SMOOTH)
         c = ImageEnhance.Color(c).enhance(1.06)
         c = ImageEnhance.Contrast(c).enhance(1.04)
+        c = c.resize((S, S), Image.LANCZOS)      # 图标必须是 64×64
         return edge_ink(c.convert("RGBA"))
 
     if key == "profession":          # 星夜画师：调色笔触（画师意象）
