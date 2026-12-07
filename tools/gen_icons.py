@@ -89,14 +89,14 @@ def talent(key):
         "starry_river":   ("starry_rhone",       0.50, 0.33, 0.74),   # 罗纳河上的星夜（星空）
         "rhone":          ("starry_rhone",       0.52, 0.76, 0.58),   # 星空下的罗纳河（河面）
         "sunflower":      ("sunflowers",         0.50, 0.50, 0.74),   # 向日葵
-        "self_portrait":  ("self_portrait_1889", 0.50, 0.28, 0.60),   # 自画像 1889
+        "self_portrait":  ("self_portrait_1889", 0.50, 0.36, 0.95),   # 自画像 1889
         "crows":          ("wheatfield_crows",   0.50, 0.40, 0.74),   # 麦田群鸦
         "bedroom":        ("the_bedroom",        0.60, 0.55, 0.66),   # 阿尔勒的卧室
         "absinthe":       ("still_absinthe",     0.56, 0.58, 0.60),   # 有苦艾酒的咖啡桌
         "irises":         ("irises",             0.58, 0.55, 0.70),   # 鸢尾花
         "cypress":        ("cypresses",          0.46, 0.50, 0.66),   # 柏树
         "cafe":           ("cafe_night",         0.52, 0.44, 0.74),   # 夜间露天咖啡座
-        "skill":          ("starry_rhone",       0.50, 0.28, 0.52),   # 星夜降临
+        "skill":          ("wheatfield_cypresses", 0.50, 0.45, 0.70),   # 主动技能（上一版）
     }
     if key in PHOTO_MAP:
         work, cx, cy, z = PHOTO_MAP[key]
@@ -120,17 +120,16 @@ def buff(key):
     if key == "paint_mark":            # 色斑：一坨厚涂
         c = painted_bg(S, (0, 0), 0.34, tint=(28, 22, 10))
         paste(c, cell(3, 1), 0.5, 0.52, 0.92, 0.98)
-    elif key == "galaxy":              # 星河：星
-        c = painted_bg(S, (0, 0), 0.30)
-        paste(c, cell(1, 1), 0.5, 0.5, 0.92)
+    elif key == "galaxy":              # 星河：罗纳河上的星夜（星空部分）
+        c = photo("starry_rhone", 0.52, 0.26, 0.42).resize((S, S), Image.LANCZOS)
+        c = ImageEnhance.Brightness(c).enhance(1.06)
     elif key == "self_portrait":       # 自画像 1889
-        c = photo("self_portrait_1889", 0.50, 0.28, 0.62).resize((S, S), Image.LANCZOS)
+        c = photo("self_portrait_1889", 0.50, 0.36, 0.95).resize((S, S), Image.LANCZOS)
     elif key == "time_stall":          # 时滞：残月
         c = painted_bg(S, (0, 0), 0.26)
         paste(c, cell(0, 1), 0.5, 0.5, 0.94)
-    elif key == "warmth":              # 暖意：夜间咖啡座的暖黄窗光
-        c = photo("cafe_night", 0.50, 0.15, 0.34).resize((S, S), Image.LANCZOS)
-        c = ImageEnhance.Brightness(c).enhance(1.10)
+    elif key == "warmth":              # 暖意：向日葵（暖黄）
+        c = photo("sunflowers", 0.50, 0.50, 0.70).resize((S, S), Image.LANCZOS)
         c = ImageEnhance.Color(c).enhance(1.15)
     else:
         c = painted_bg(S, (0, 0), 0.4)

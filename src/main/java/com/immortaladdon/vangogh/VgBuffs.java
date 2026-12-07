@@ -79,6 +79,7 @@ public final class VgBuffs {
                 .description("每层受到伤害 −4%。")
                 .color(0xF2C230)
                 .maxLevel(4)
+                .invisible()
                 .icon("vangogh:textures/mob_effect/warmth.png")
                 .attribute(ModAttributes.IMMORTAL_PLAYER_EXTRA_PROTECTION, -0.04,
                         AttributeModifier.Operation.ADDITION)

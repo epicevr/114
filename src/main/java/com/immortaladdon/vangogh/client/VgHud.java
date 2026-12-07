@@ -1,12 +1,15 @@
 package com.immortaladdon.vangogh.client;
 
+import com.immortaladdon.vangogh.VgBuffs;
 import com.immortaladdon.vangogh.VgNetwork;
 import com.immortaladdon.vangogh.VgProf;
+import com.immortaldlc.core.DlcBuffs;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.tearhpi.uikit.render.UiPaint;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -27,6 +30,8 @@ public final class VgHud {
     private static final int TEXT = 0xFFF5F1E6;
     private static final int TEXT_DIM = 0x99A9B4C9;
     private static final int TRACK = 0xFF16203A;
+    private static final ResourceLocation WARMTH_ICON =
+            new ResourceLocation("vangogh", "textures/mob_effect/warmth.png");
 
     private VgHud() {
     }
@@ -93,6 +98,33 @@ public final class VgHud {
             String state = sunny ? "向日葵 · 光" : "星夜 · 暗";
             UiPaint.flush(g);
             g.m_280056_(font, state, x + 30, y + 21, sunny ? GOLD : 0xFF7FA4E8, false);
+        } finally {
+            UiPaint.flush(g);
+            RenderSystem.disableBlend();
+        }
+
+        drawWarmth(g, font, x, y - 22, mc);
+    }
+
+    /** 暖意层数（不显示原生 buff 图标，改在这里显示）。 */
+    private static void drawWarmth(GuiGraphics g, Font font, int x, int y, Minecraft mc) {
+        int stacks;
+        try {
+            stacks = DlcBuffs.level(mc.f_91074_, VgBuffs.WARMTH);
+        } catch (Throwable t) {
+            return;
+        }
+        if (stacks <= 0) {
+            return;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        try {
+            UiPaint.fill(g, x, y, 62, 18, 5.0f, DEEP);
+            UiPaint.stroke(g, x + 0.5f, y + 0.5f, 61.0f, 17.0f, 5.0f, 1.0f, 0x44F2C230);
+            UiPaint.flush(g);
+            g.m_280163_(WARMTH_ICON, x + 2, y + 1, 0.0f, 0.0f, 16, 16, 32, 32);
+            g.m_280056_(font, "暖意 x" + stacks, x + 21, y + 5, GOLD, false);
         } finally {
             UiPaint.flush(g);
             RenderSystem.disableBlend();
