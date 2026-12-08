@@ -162,6 +162,9 @@ public final class VgDomain {
             DlcCombat.hitSkill(caster, enemy, element(d), ratio);
             if (marks > 0) {
                 DlcBuffs.apply(enemy, VgBuffs.PAINT, 10.0, Math.min(VgBuffs.PAINT.maxLevel(), marks));
+                if (enemy instanceof Mob paintTarget) {
+                    VgEnemyMarks.refreshPaint(paintTarget);
+                }
                 PaintVfxNetwork.mark(caster, enemy);
                 DlcBuffs.apply(enemy, VgBuffs.TIME_STALL, 1.2, 1);
             }
@@ -217,8 +220,14 @@ public final class VgDomain {
             for (LivingEntity enemy : Mc.enemiesIn(player, d.radius)) {
                 DlcBuffs.apply(enemy, VgBuffs.PAINT, 10.0,
                         Math.min(VgBuffs.PAINT.maxLevel(), marks));
+                if (enemy instanceof Mob markTarget) {
+                    VgEnemyMarks.refreshPaint(markTarget);
+                }
                 PaintVfxNetwork.mark(player, enemy);
                 DlcBuffs.apply(enemy, VgBuffs.TIME_STALL, 1.0, 1);
+                if (enemy instanceof Mob stallTarget) {
+                    VgEnemyMarks.applyStall(stallTarget);
+                }
             }
         }
         // 「涂抹」：领域内每 1.5s 叠 1 层（最高 8 层），每层 −5% 生命上限；每次叠层 5% 概率直接清空生命。BOSS 免疫

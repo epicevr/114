@@ -31,6 +31,7 @@ public final class VgPassive {
                 return;
             }
             int level = DlcBuffs.stack(mob, VgBuffs.PAINT, 10.0);
+            VgEnemyMarks.refreshPaint(mob);
             VgProf.addPigment(player, 4);
             PaintVfxNetwork.mark(player, mob);
             if (level >= cap(player)) {
@@ -42,6 +43,7 @@ public final class VgPassive {
                 return;
             }
             DlcBuffs.stack(mob, VgBuffs.PAINT, 10.0);
+            VgEnemyMarks.refreshPaint(mob);
             VgProf.addPigment(player, 4);
             PaintVfxNetwork.mark(player, mob);
         });
@@ -86,6 +88,9 @@ public final class VgPassive {
                 }
                 DlcCombat.hitSkill(player, other, element, splash);
                 DlcBuffs.apply(other, VgBuffs.PAINT, 10.0, 2);
+                if (other instanceof Mob splashTarget) {
+                    VgEnemyMarks.refreshPaint(splashTarget);
+                }
                 PaintVfxNetwork.mark(player, other);
             }
         } else {

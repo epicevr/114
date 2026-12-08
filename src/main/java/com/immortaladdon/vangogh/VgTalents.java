@@ -45,7 +45,7 @@ public final class VgTalents {
         BEDROOM = define(r, "bedroom", "阿尔勒的卧室", 4, false, "生存",
                 "进入战斗房间时获得一层可吸收 20% 最大生命的护盾；每场战斗仅一次。");
         ABSINTHE = define(r, "absinthe", "苦艾酒", 3, false, "生存",
-                "受到的治疗 +25%，最大生命 −10%。");
+                "受到的治疗 +25%。");
         IRISES = define(r, "irises", "鸢尾花", 3, false, "生存",
                 "每进入 1 个节点，永久获得 1 项随机加成（攻击 +4% / 最大生命 +5% / 暴击率 +3% / 减伤 +3% / 移速 +3%），最多 5 层。");
         CYPRESS = define(r, "cypress", "柏树", 4, false, "生存",

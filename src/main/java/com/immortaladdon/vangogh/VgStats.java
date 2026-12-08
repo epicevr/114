@@ -43,8 +43,9 @@ public final class VgStats {
             DlcStats.set(p, Attributes.f_22283_, "vg_cypress_aspd",
                     cypress ? 0.10 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
 
+            // 苦艾酒不再有「最大生命 −10%」的负面效果
             DlcStats.set(p, ModAttributes.IMMORTAL_MAX_HEALTH.get(), "vg_absinthe_hp",
-                    VgTalents.has(p, VgTalents.ABSINTHE) ? -0.10 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
+                    0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
 
             boolean night = isNight(p);
             boolean voidDim = isVoid(p);

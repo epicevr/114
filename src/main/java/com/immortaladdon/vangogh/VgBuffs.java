@@ -32,8 +32,6 @@ public final class VgBuffs {
                 .invisible()
                 .maxLevel(14)
                 .icon("vangogh:textures/mob_effect/paint_mark.png")
-                .attribute(ModAttributes.IMMORTAL_ENEMY_EXTRA_PROTECTION, 0.04,
-                        AttributeModifier.Operation.ADDITION)
                 .register();
 
         SELF_PORTRAIT = r.effect("self_portrait")
@@ -56,8 +54,6 @@ public final class VgBuffs {
                 .color(0x0B1B3A)
                 .maxLevel(1)
                 .icon("vangogh:textures/mob_effect/time_stall.png")
-                .attribute(() -> net.minecraft.world.entity.ai.attributes.Attributes.f_22279_, -0.30,
-                        AttributeModifier.Operation.MULTIPLY_TOTAL)
                 .register();
 
         // 「涂抹」：星夜领域叠层，每层压低 10% 生命值上限（对 BOSS 不生效，由 VgDomain 过滤）

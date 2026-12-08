@@ -92,6 +92,7 @@ public final class VgEvents {
         for (LivingEntity other : mob.m_9236_().m_45976_(Mob.class, mob.m_20191_().m_82400_(4.0))) {
             if (other instanceof Mob m && m != mob && ProfessionCombat.enemy(m)) {
                 DlcBuffs.apply(m, VgBuffs.PAINT, 10.0, 2);
+                VgEnemyMarks.refreshPaint(m);
                 PaintVfxNetwork.mark(player, m);
             }
         }
@@ -177,6 +178,9 @@ public final class VgEvents {
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             VgDomain.tickVfx(event.getServer());
+            if (event.getServer().m_129921_() % 20L == 0L) {
+                VgEnemyMarks.sweep();
+            }
             VgStacks.tick(event.getServer());
             PaintVfxNetwork.tick(event.getServer());
         }

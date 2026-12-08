@@ -5,7 +5,7 @@ import com.tearhpi.immortal.attribute.ModAttributes;
 import com.tearhpi.immortal.client.tooltip.ImmortalRarity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
-/** 11 件收藏品（id 200000 起）。 */
+/** 11 件收藏品（id 260000 起，避开其他 DLC 的 200000 段）。 */
 public final class VgTreasures {
 
     private VgTreasures() {
@@ -33,30 +33,38 @@ public final class VgTreasures {
         treasure(r, "self_portrait", "自画像", ImmortalRarity.RARE,
                 ModAttributes.IMMORTAL_PLAYER_MAGIC_POINT_MAX, 40.0, "他一生画了三十多张自己。");
 
-        DlcRegistrar unused = r;
-        unused.treasure("wheatfield_cypress")
-                .id(200010)
-                .rarity(ImmortalRarity.EPIC)
-                .attribute(ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT, 0.10,
-                        AttributeModifier.Operation.MULTIPLY_TOTAL)
-                .name("麦田与柏树")
-                .lore("柏树是绿色的火。")
-                .specialExchange(true)
-                .excludedFromPools(true)
-                .register();
+        try {
+            r.treasure("wheatfield_cypress")
+                    .id(260010)
+                    .rarity(ImmortalRarity.EPIC)
+                    .attribute(ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT, 0.10,
+                            AttributeModifier.Operation.MULTIPLY_TOTAL)
+                    .name("麦田与柏树")
+                    .lore("柏树是绿色的火。")
+                    .specialExchange(true)
+                    .excludedFromPools(true)
+                    .register();
+        } catch (Throwable t) {
+            VangoghDLC.LOGGER.warn("[Vangogh] 特殊收藏品注册失败（ID 冲突？id=260010）", t);
+        }
     }
 
     private static void treasure(DlcRegistrar r, String path, String name, ImmortalRarity rarity,
                                  net.minecraftforge.registries.RegistryObject<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
                                  double amount, String lore) {
-        int base = 200000 + indexOf(path);
-        r.treasure(path)
-                .id(base)
-                .rarity(rarity)
-                .attribute(attribute, amount, AttributeModifier.Operation.MULTIPLY_TOTAL)
-                .name(name)
-                .lore(lore)
-                .register();
+        int base = 260000 + indexOf(path);
+        try {
+            r.treasure(path)
+                    .id(base)
+                    .rarity(rarity)
+                    .attribute(attribute, amount, AttributeModifier.Operation.MULTIPLY_TOTAL)
+                    .name(name)
+                    .lore(lore)
+                    .register();
+        } catch (Throwable t) {
+            // 其它 DLC 可能占用同一 id 段：记一条警告即可，不要让整个模组加载失败
+            VangoghDLC.LOGGER.warn("[Vangogh] 收藏品注册失败（ID 冲突？{} id={}）", path, base, t);
+        }
     }
 
     private static int indexOf(String path) {
