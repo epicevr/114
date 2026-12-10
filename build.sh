@@ -1,10 +1,20 @@
 #!/bin/bash
 set -e
-ROOT="D:/Gong Zuo Qu/vangogh-dlc"
-JDK="C:/Users/21785/AppData/Roaming/.minecraft/runtime/java-runtime-delta/bin"
-L="D:/.minecraft/11111/.minecraft/libraries"
-BODY="D:/.minecraft/11111/.minecraft/versions/1.20.1-Forge_47.4.23/mods/immortal-公测V1.3-hotfix1.jar"
-FRAMEWORK="D:/Gong Zuo Qu/tools/framework/immortal-dlc-framework.jar"
+# 工程根目录：默认为脚本所在目录，可用环境变量 VG_ROOT 覆盖
+ROOT="${VG_ROOT:-$(cd "$(dirname "$0")" && { pwd -W 2>/dev/null || pwd; })}"
+# 以下路径均可用同名 VG_* 环境变量覆盖
+JDK="${VG_JDK:-C:/Users/21785/AppData/Roaming/.minecraft/runtime/java-runtime-delta/bin}"
+L="${VG_LIBRARIES:-D:/.minecraft/11111/.minecraft/libraries}"
+BODY="${VG_CORE:-D:/.minecraft/11111/.minecraft/versions/1.20.1-Forge_47.4.23/mods/immortal-公测V1.3-hotfix1.jar}"
+# 框架 jar：优先用仓库内副本，其次用本机默认位置
+FRAMEWORK="${VG_FRAMEWORK:-}"
+if [ -z "$FRAMEWORK" ]; then
+  if [ -f "$ROOT/tools/framework/immortal-dlc-framework.jar" ]; then
+    FRAMEWORK="$ROOT/tools/framework/immortal-dlc-framework.jar"
+  else
+    FRAMEWORK="D:/Gong Zuo Qu/tools/framework/immortal-dlc-framework.jar"
+  fi
+fi
 
 CP="$BODY"
 CP="$CP;$FRAMEWORK"
