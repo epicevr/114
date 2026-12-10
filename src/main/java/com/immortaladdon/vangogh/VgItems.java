@@ -3,11 +3,18 @@ package com.immortaladdon.vangogh;
 import com.immortaldlc.api.DlcRegistrar;
 import com.tearhpi.immortal.effect.PlayerDebuffs;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 
 /** 5 件物品（依赖职业的两件会在使用时校验职业）。 */
 public final class VgItems {
 
     private VgItems() {
+    }
+
+    private static boolean available(ServerPlayer player) {
+        if (VgOrderGuard.eventsEnabled()) return true;
+        player.m_5661_(Component.m_237113_("§7当前世界已暂停星夜画师的玩法。"), true);
+        return false;
     }
 
     public static void register(DlcRegistrar r) {
@@ -17,6 +24,7 @@ public final class VgItems {
                 .stackSize(8)
                 .consumable()
                 .use((player, stack) -> {
+                    if (!available(player)) return false;
                     if (!VgProf.is(player)) {
                         player.m_5661_(Component.m_237113_("§7只有星夜画师知道怎么调这管颜料。"), true);
                         return false;
@@ -33,6 +41,7 @@ public final class VgItems {
                 .stackSize(4)
                 .consumable()
                 .use((player, stack) -> {
+                    if (!available(player)) return false;
                     try {
                         PlayerDebuffs.clear(player);
                     } catch (Throwable ignored) {
@@ -48,6 +57,7 @@ public final class VgItems {
                 .lore("不必等颜料堆满——一刀就够了。")
                 .stackSize(1)
                 .use((player, stack) -> {
+                    if (!available(player)) return false;
                     if (!VgProf.is(player)) {
                         player.m_5661_(Component.m_237113_("§7只有星夜画师用得上这把刀。"), true);
                         return false;
@@ -64,6 +74,7 @@ public final class VgItems {
                 .stackSize(4)
                 .consumable()
                 .use((player, stack) -> {
+                    if (!available(player)) return false;
                     com.immortaldlc.core.DlcEffects.playerEffect(player,
                             net.minecraft.world.effect.MobEffects.f_19614_, 10.0, 2);
                     player.m_5661_(Component.m_237113_("§a苦艾酒：移动速度 +40%（10s）"), true);
@@ -76,6 +87,7 @@ public final class VgItems {
                 .lore("上面记着每一幅你见过的画。")
                 .stackSize(1)
                 .use((player, stack) -> {
+                    if (!available(player)) return false;
                     player.m_5661_(Component.m_237113_(
                             "§7星夜画集：收藏品图鉴可在收藏界面查看。"), true);
                     return false;

@@ -43,9 +43,11 @@ Minecraft 1.20.1 / Forge 47.4.23 / Java 17，为《永生》公测 1.3-hotfix1 �
 | 永生核心 | 公测 1.3-hotfix1，`immortal` |
 | DLC 框架 | `immortal_dlc` ≥ 2.7.0；已验证真实 2.7.2 |
 
-联机请同步更新服务端和客户端。`vangogh:main` 与 `vangogh:starry_vfx` 保持协议 1，`vangogh:paint_vfx` 为 1，新增彩蛋状态使 `vangogh:domain_paint` 升至 **2**。
+联机请同步更新服务端和客户端。HUD 字段变更后 `vangogh:main` 升至协议 **2**；`vangogh:starry_vfx` 与 `vangogh:paint_vfx` 为 1，`vangogh:domain_paint` 为 2。协议不兼容时 Forge 会拒绝新旧客户端与服务端混连。
 
 原生验证保留 Oculus loader、关闭 shader pack；远程多人及启用第三方光影的组合仍待实测。
+
+安装衡序（序衡）0.4.6 且当前主机有可用 DCR 后端时，可在「DLC 内容开关」管理星夜画师的职业、天赋和事件。星夜画师没有独立武器池。衡序为可选依赖，开关行为与复测步骤见[衡序定向兼容](docs/orderguard-0.4.6.md)。
 
 ## 构建与安装
 

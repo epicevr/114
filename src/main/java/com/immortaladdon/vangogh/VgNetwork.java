@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** 颜料同步：服务端 → 自己客户端（自绘 HUD 用）。 */
 public final class VgNetwork {
 
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static SimpleChannel CHANNEL;
 
     private static volatile int cachedValue;
@@ -49,12 +49,12 @@ public final class VgNetwork {
     }
 
     public static void sync(ServerPlayer player) {
-        if (CHANNEL == null || player == null) {
+        if (CHANNEL == null || player == null || player.f_8906_ == null) {
             return;
         }
         int value = VgProf.pigment(player);
         int max = VgProf.pigmentMax(player);
-        boolean active = VgProf.is(player);
+        boolean active = VgProf.active(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new PigmentPacket(value, max, active, VgStacks.warmth(player), VgStacks.galaxy(player)));
     }

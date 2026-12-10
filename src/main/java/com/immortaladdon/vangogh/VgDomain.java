@@ -21,8 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.level.Level;
 
 /** 「星夜 / 向日葵」领域：玩法由原回调驱动，蓝色演出独立同步。 */
@@ -51,15 +49,12 @@ public final class VgDomain {
         boolean yellow;
         int portrait;
         boolean river, visualStopped;
-        final Set<UUID> galaxyBuffed = new HashSet<UUID>();
+        final Set<LivingEntity> smeared = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
         final Set<UUID> watching = new HashSet<>();
         final Set<UUID> everWatching = new HashSet<>();
     }
 
     private static final Map<MinecraftServer, Map<UUID, Dom>> ACTIVE = new ConcurrentHashMap<>();
-    /** 「涂抹」压低最大生命用的修饰符 UUID。 */
-    private static final UUID SMEAR_HP_ID = UUID.fromString("3ad2c1b4-5e6f-4a71-8b9c-0d1e2f3a4b5c");
-    private static final UUID SMEAR_HP_ID2 = UUID.fromString("3ad2c1b4-5e6f-4a71-8b9c-0d1e2f3a4b5d");
 
     private VgDomain() {
     }
@@ -107,6 +102,7 @@ public final class VgDomain {
     // ---------------------------------------------------------------- cast
 
     public static boolean begin(ServerPlayer player, int level) {
+        if (!VgProf.active(player)) return false;
         UUID id = player.m_20148_();
         MinecraftServer server = player.m_20194_();
         if (server == null) return false;
@@ -126,7 +122,6 @@ public final class VgDomain {
         d.dim = player.m_9236_().m_46472_();
         d.level = Math.max(1, level);
         d.yellow = yellow;
-        d.river = VgTalents.has(player, VgTalents.STARRY_RIVER);
         double range = Math.max(0.1, player.m_21133_(ModAttributes.IMMORTAL_PLAYER_SKILL_RANGE.get()));
         d.radius = ((yellow ? 10.0 : 12.0) * range) + bonus;
         long seconds = (yellow ? VgSkill.YELLOW_SECONDS : VgSkill.BLUE_SECONDS) + bonus;
@@ -161,12 +156,17 @@ public final class VgDomain {
         for (LivingEntity enemy : Mc.enemiesIn(caster, d.radius)) {
             DlcCombat.hitSkill(caster, enemy, element(d), ratio);
             if (marks > 0) {
-                DlcBuffs.apply(enemy, VgBuffs.PAINT, 10.0, Math.min(VgBuffs.PAINT.maxLevel(), marks));
+                int nextMarks = Math.min(VgBuffs.PAINT.maxLevel(),
+                        DlcBuffs.level(enemy, VgBuffs.PAINT) + marks);
+                DlcBuffs.apply(enemy, VgBuffs.PAINT, 10.0, nextMarks);
                 if (enemy instanceof Mob paintTarget) {
                     VgEnemyMarks.refreshPaint(paintTarget);
                 }
                 PaintVfxNetwork.mark(caster, enemy);
                 DlcBuffs.apply(enemy, VgBuffs.TIME_STALL, 1.2, 1);
+                if (enemy instanceof Mob stallTarget) {
+                    VgEnemyMarks.applyStall(stallTarget);
+                }
             }
         }
     }
@@ -197,10 +197,10 @@ public final class VgDomain {
 
     public static void tick(ServerPlayer player) {
         Dom d = get(player);
-        if (d == null || !player.m_6084_()) {
+        if (d == null) {
             return;
         }
-        if (!d.yellow && !VgProf.is(player)) {
+        if (!player.m_6084_() || !VgProf.active(player)) {
             end(player, d);
             return;
         }
@@ -219,7 +219,7 @@ public final class VgDomain {
             int marks = 1 + (d.yellow || !VgTalents.has(player, VgTalents.STARRY_RIVER) ? 0 : 1);
             for (LivingEntity enemy : Mc.enemiesIn(player, d.radius)) {
                 DlcBuffs.apply(enemy, VgBuffs.PAINT, 10.0,
-                        Math.min(VgBuffs.PAINT.maxLevel(), marks));
+                        Math.min(VgBuffs.PAINT.maxLevel(), DlcBuffs.level(enemy, VgBuffs.PAINT) + marks));
                 if (enemy instanceof Mob markTarget) {
                     VgEnemyMarks.refreshPaint(markTarget);
                 }
@@ -239,26 +239,8 @@ public final class VgDomain {
                 }
                 DlcBuffs.apply(enemy, VgBuffs.SMEAR, 6.0,
                         Math.min(VgBuffs.SMEAR.maxLevel(), DlcBuffs.level(enemy, VgBuffs.SMEAR) + 1));
-                // 直接消磨生命上限：同时压 原版 MAX_HEALTH 与本体的 IMMORTAL_MAX_HEALTH
-                int smearLevel = DlcBuffs.level(enemy, VgBuffs.SMEAR);
-                if (smearLevel > 0) {
-                    double amount = -0.05 * Math.min(8, smearLevel);
-                    AttributeInstance vanillaHp = enemy.m_21051_(
-                            net.minecraft.world.entity.ai.attributes.Attributes.f_22276_);
-                    if (vanillaHp != null) {
-                        vanillaHp.m_22120_(SMEAR_HP_ID);
-                        vanillaHp.m_22118_(new AttributeModifier(SMEAR_HP_ID, "vangogh:smear_hp",
-                                amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
-                    }
-                    AttributeInstance immortalHp = enemy.m_21051_(
-                            ModAttributes.IMMORTAL_MAX_HEALTH.get());
-                    if (immortalHp != null) {
-                        immortalHp.m_22120_(SMEAR_HP_ID2);
-                        immortalHp.m_22118_(new AttributeModifier(SMEAR_HP_ID2, "vangogh:smear_ihp",
-                                amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
-                    }
-
-                }
+                d.smeared.add(enemy);
+                VgEnemyMarks.refreshSmear(enemy);
                 if (player.m_9236_().f_46441_.m_188501_() < 0.05F) {
                     DlcCombat.hitSkill(player, enemy, element(d), 9999.0);
                 }
@@ -282,7 +264,7 @@ public final class VgDomain {
         if (!d.yellow && now >= d.nextGalaxy) {
             d.nextGalaxy = now + 20L;
             for (ServerPlayer mate : matesIn(player, d)) {
-                VgStacks.addGalaxy(mate, 1);
+                VgStacks.addGalaxy(mate, d.caster, 1);
             }
         }
         if (now >= d.nextPurify) {
@@ -299,13 +281,25 @@ public final class VgDomain {
     }
 
     public static void end(ServerPlayer player, Dom d) {
+        end(d);
+    }
+
+    private static void end(Dom d) {
         Map<UUID, Dom> domains = ACTIVE.get(d.server);
         if (domains == null || !domains.remove(d.caster, d)) return;
         stopVfx(d);
-        for (ServerPlayer mate : matesIn(player, d)) {
-            VgStacks.clearGalaxy(mate);
+        VgStacks.clearGalaxySource(d.server, d.caster);
+        for (LivingEntity mob : d.smeared) {
+            boolean anotherSource = false;
+            for (Dom other : domains.values()) {
+                if (other.smeared.contains(mob)) {
+                    anotherSource = true;
+                    break;
+                }
+            }
+            if (!anotherSource) VgEnemyMarks.clearSmear(mob);
         }
-
+        d.smeared.clear();
     }
 
     public static void abort(ServerPlayer player) {
@@ -319,14 +313,11 @@ public final class VgDomain {
     static void tickVfx(MinecraftServer server) {
         Map<UUID, Dom> domains = ACTIVE.get(server);
         if (domains != null) for (Dom d : domains.values()) {
-            if (d.visualStopped) continue;
             ServerPlayer caster = StarryVfxNetwork.find(server, d.caster);
             long now = d.world.m_46467_();
             if (caster == null || !caster.m_6084_() || caster.m_9236_() != d.world
-                    || !VgProf.is(caster) || now >= d.endTick) {
-                if (d.yellow) stopVfx(d); // Presentation cleanup only; original yellow gameplay lifecycle remains intact.
-                else if (caster != null) end(caster, d);
-                else if (domains.remove(d.caster, d)) stopVfx(d);
+                    || !VgProf.active(caster) || now >= d.endTick) {
+                end(d);
             } else if (now >= d.nextVfx) {
                 d.nextVfx = now + 20L;
                 syncVfx(caster, d, now);
@@ -344,6 +335,7 @@ public final class VgDomain {
     }
 
     private static void syncVfx(ServerPlayer caster, Dom d, long now) {
+        d.river = VgTalents.has(caster, VgTalents.STARRY_RIVER);
         d.x = caster.m_20185_(); d.y = caster.m_20186_(); d.z = caster.m_20189_();
         StarryVfxNetwork.Packet state = packet(d, now, false);
         for (ServerPlayer viewer : d.server.m_6846_().m_11314_()) {
@@ -421,8 +413,9 @@ public final class VgDomain {
 
     /** 供状态刷新使用：玩家是否处在任意有效领域内。 */
     static void clear(MinecraftServer server) {
-        Map<UUID, Dom> domains = ACTIVE.remove(server);
-        if (domains != null) for (Dom d : domains.values()) stopVfx(d);
+        Map<UUID, Dom> domains = ACTIVE.get(server);
+        if (domains != null) for (Dom d : new java.util.ArrayList<>(domains.values())) end(d);
+        ACTIVE.remove(server);
         StarryVfxNetwork.shutdown(server);
         DomainPaintNetwork.shutdown(server);
     }

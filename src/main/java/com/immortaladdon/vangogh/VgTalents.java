@@ -82,6 +82,7 @@ public final class VgTalents {
     }
 
     public static boolean has(ServerPlayer player, Talent talent) {
-        return talent != null && player != null && ProfessionService.has(player, talent);
+        return talent != null && player != null && VgOrderGuard.talentsEnabled()
+                && ProfessionService.has(player, talent);
     }
 }

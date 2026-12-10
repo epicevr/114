@@ -157,6 +157,15 @@ public final class PaintVfxNetwork {
         while (it.hasNext()) { Track t = it.next(); t.viewers.remove(id); if (t.owner.equals(id)) { it.remove(); stop(server, state, t); } }
     }
     public static void clear(MinecraftServer server) { SERVERS.remove(server); }
+
+    /** Stop already displayed paint marks while the connection is still live. */
+    static void suspend(MinecraftServer server) {
+        State state = SERVERS.get(server);
+        if (state == null) return;
+        state.pending.clear();
+        for (Track track : state.marks.values()) stop(server, state, track);
+        state.marks.clear();
+    }
     private static Field connectionField() {
         for (String name : new String[]{"f_9742_", "connection"}) {
             try { Field f = ServerGamePacketListenerImpl.class.getDeclaredField(name); f.setAccessible(true); return f; }

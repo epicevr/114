@@ -36,7 +36,7 @@
 
 | 通道 | 协议 | 说明 |
 | --- | --- | --- |
-| `vangogh:main` | 1 | 原颜料 / HUD 通道 |
+| `vangogh:main` | 2 | 当前颜料 / HUD 通道；暖意与星河字段变更后升版，协议 1 不兼容 |
 | `vangogh:starry_vfx` | 1 | 既有蓝域演出通道 |
 | `vangogh:paint_vfx` | 1 | 新增色斑与打击反馈 |
 | `vangogh:domain_paint` | 2 | 新增双态领域与彩蛋图片状态；双端需同步更新 |

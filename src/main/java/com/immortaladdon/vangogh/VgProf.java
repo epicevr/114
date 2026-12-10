@@ -67,6 +67,10 @@ public final class VgProf {
         return player != null && matches(ProfessionService.profession(player));
     }
 
+    static boolean active(@Nullable ServerPlayer player) {
+        return VgOrderGuard.eventsEnabled() && is(player);
+    }
+
     public static boolean upgraded(ServerPlayer player) {
         try {
             return ProfessionSavedData.get(player.m_20194_()).upgraded();
@@ -78,7 +82,7 @@ public final class VgProf {
     // ------------------------------------------------------------ 颜料
 
     public static int pigment(ServerPlayer player) {
-        return Math.max(0, DlcPlayerData.number(player, KEY_PIGMENT));
+        return Math.min(pigmentMax(player), Math.max(0, DlcPlayerData.number(player, KEY_PIGMENT)));
     }
 
     public static int pigmentMax(ServerPlayer player) {

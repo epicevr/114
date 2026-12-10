@@ -7,9 +7,6 @@ import com.immortaldlc.core.DlcEffects;
 import com.tearhpi.immortal.combat.DamageContext;
 import com.tearhpi.immortal.combat.DamageElement;
 import com.tearhpi.immortal.profession.ProfessionCombat;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -17,20 +14,23 @@ import net.minecraft.world.entity.Mob;
 /** 职业被动「厚涂」：叠色斑 + 引爆。 */
 public final class VgPassive {
 
-    private static final Map<UUID, Long> READY = new ConcurrentHashMap<UUID, Long>();
-
     private VgPassive() {
     }
 
     public static void attach(DlcRegistrar r) {
         r.onMeleeHit((player, target, damage, origin) -> {
-            if (!VgProf.is(player) || !(target instanceof Mob mob)) {
+            if (!VgProf.active(player) || !(target instanceof Mob mob)) {
                 return;
             }
             if (!ProfessionCombat.enemy(mob)) {
                 return;
             }
-            int level = DlcBuffs.stack(mob, VgBuffs.PAINT, 10.0);
+            boolean upgraded = VgProf.upgraded(player);
+            double seconds = upgraded ? 12.0 : 10.0;
+            int level = DlcBuffs.stack(mob, VgBuffs.PAINT, seconds);
+            if (upgraded) {
+                level = DlcBuffs.stack(mob, VgBuffs.PAINT, seconds);
+            }
             VgEnemyMarks.refreshPaint(mob);
             VgProf.addPigment(player, 4);
             PaintVfxNetwork.mark(player, mob);
@@ -39,10 +39,13 @@ public final class VgPassive {
             }
         });
         r.onCritical((player, target, ctx) -> {
-            if (!VgProf.is(player) || !(target instanceof Mob mob)) {
+            if (!VgProf.active(player) || !(target instanceof Mob mob)) {
                 return;
             }
-            DlcBuffs.stack(mob, VgBuffs.PAINT, 10.0);
+            if (!ProfessionCombat.enemy(mob)) {
+                return;
+            }
+            DlcBuffs.stack(mob, VgBuffs.PAINT, VgProf.upgraded(player) ? 12.0 : 10.0);
             VgEnemyMarks.refreshPaint(mob);
             VgProf.addPigment(player, 4);
             PaintVfxNetwork.mark(player, mob);
@@ -55,14 +58,9 @@ public final class VgPassive {
 
     /** 厚涂引爆：返回是否真的引爆。 */
     public static boolean detonate(ServerPlayer player, Mob mob) {
-        long now = player.m_9236_().m_46467_();
-        UUID id = player.m_20148_();
-        Long ready = READY.get(id);
-        if (ready != null && now < ready) {
-            return false;
-        }
+        if (!VgOrderGuard.eventsEnabled()) return false;
         boolean upgraded = VgProf.upgraded(player);
-        READY.put(id, now + (upgraded ? 24L : 30L));
+        if (!VgStacks.beginDetonationCooldown(player, upgraded ? 24 : 30)) return false;
 
         boolean yellow = VgProf.yellow(player);
         DamageElement element = yellow ? DamageElement.LIGHT : DamageElement.DARKNESS;
@@ -72,7 +70,7 @@ public final class VgPassive {
         }
 
         DamageContext ctx = DlcCombat.skill(player, mob, element, mult);
-        if (DlcBuffs.has(player, VgBuffs.SELF_PORTRAIT)) {
+        if (VgTalents.has(player, VgTalents.SELF_PORTRAIT) && DlcBuffs.has(player, VgBuffs.SELF_PORTRAIT)) {
             ctx.setCriticalHit(true);
             ctx.multiplyFinalDamage("vangogh:self_portrait", 2.0);
         }
@@ -102,6 +100,7 @@ public final class VgPassive {
         }
 
         DlcBuffs.remove(mob, VgBuffs.PAINT);
+        VgEnemyMarks.refreshPaint(mob);
         VgProf.addPigment(player, 6);
         PaintVfxNetwork.detonate(player, mob, yellow,
                 4.0 + (!yellow && VgTalents.has(player, VgTalents.STARRY_RIVER) ? 2.0 : 0.0));

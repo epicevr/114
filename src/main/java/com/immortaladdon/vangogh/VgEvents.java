@@ -4,27 +4,31 @@ import com.immortaldlc.api.DlcRegistrar;
 import com.immortaldlc.core.DlcBuffs;
 import com.immortaldlc.core.DlcEffects;
 import com.immortaldlc.core.DlcPlayerData;
-import com.immortaldlc.core.DlcStats;
-import com.tearhpi.immortal.attribute.ModAttributes;
 import com.tearhpi.immortal.combat.DamageContext;
+import com.tearhpi.immortal.enemy.EnemyRegistry;
 import com.tearhpi.immortal.profession.ProfessionCombat;
-import java.util.concurrent.ThreadLocalRandom;
+import com.tearhpi.immortal.summon.SummonEntity;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /** 事件汇总：tick、天赋触发、击杀、节点。 */
 @Mod.EventBusSubscriber(modid = VangoghDLC.MODID)
 public final class VgEvents {
+
+    // Tracks which transitions have been applied, never used as an alternate source of gameplay policy.
+    private static final Map<MinecraftServer, Integer> APPLIED_SWITCHES = new ConcurrentHashMap<>();
 
     private VgEvents() {
     }
@@ -38,7 +42,8 @@ public final class VgEvents {
         r.onEntityDamagedPre(VgEvents::onDamagedPre);
         r.onRoomStart(VgEvents::onRoomStart);
         r.onBattleWon(VgEvents::onBattleWon);
-        r.onNodeStart(VgEvents::onNodeStart);
+        r.onNodeStart(VgIris::onNodeStart);
+        r.onRunEnd(VgEvents::onRunEnd);
     }
 
     public static void commonSetup(FMLCommonSetupEvent event) {
@@ -49,6 +54,7 @@ public final class VgEvents {
     // ---------------------------------------------------------------- tick
 
     private static void onTick(ServerPlayer p) {
+        if (!VgOrderGuard.eventsEnabled()) return;
         try {
             VgDomain.tick(p);
             long now = p.m_9236_().m_46467_();
@@ -86,9 +92,12 @@ public final class VgEvents {
     // ---------------------------------------------------------------- hooks
 
     private static void onKill(ServerPlayer player, LivingEntity victim) {
-        if (!(victim instanceof Mob mob) || !VgTalents.has(player, VgTalents.CROWS)) {
+        // The framework dispatches kills after the victim has died.
+        if (!(victim instanceof Mob mob) || !VgTalents.has(player, VgTalents.CROWS)
+                || victim instanceof SummonEntity || EnemyRegistry.of(mob) == null) {
             return;
         }
+        VgStacks.grantCrows(player);
         for (LivingEntity other : mob.m_9236_().m_45976_(Mob.class, mob.m_20191_().m_82400_(4.0))) {
             if (other instanceof Mob m && m != mob && ProfessionCombat.enemy(m)) {
                 DlcBuffs.apply(m, VgBuffs.PAINT, 10.0, 2);
@@ -130,31 +139,11 @@ public final class VgEvents {
         DlcPlayerData.setFlag(player, "vg_self_portrait", false);
     }
 
-    private static void onNodeStart(ServerPlayer player) {
-        if (!VgTalents.has(player, VgTalents.IRISES)) {
-            return;
-        }
-        int count = DlcPlayerData.number(player, "vg_iris");
-        if (count >= 5) {
-            return;
-        }
-        applyIris(player, count, ThreadLocalRandom.current().nextInt(5));
-        DlcPlayerData.setNumber(player, "vg_iris", count + 1);
-    }
-
-    private static void applyIris(ServerPlayer p, int index, int roll) {
-        String key = "vg_iris_" + index;
-        switch (roll) {
-            case 0 -> DlcStats.set(p, ModAttributes.IMMORTAL_ATTACK_DAMAGE.get(), key, 0.04,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL);
-            case 1 -> DlcStats.set(p, ModAttributes.IMMORTAL_MAX_HEALTH.get(), key, 0.05,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL);
-            case 2 -> DlcStats.set(p, ModAttributes.IMMORTAL_PLAYER_CRITICAL_CHANCE.get(), key, 3.0,
-                    AttributeModifier.Operation.ADDITION);
-            case 3 -> DlcStats.set(p, ModAttributes.IMMORTAL_PLAYER_EXTRA_PROTECTION.get(), key, -0.03,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL);
-            default -> DlcStats.set(p, Attributes.f_22279_, key, 0.03,
-                    AttributeModifier.Operation.MULTIPLY_TOTAL);
+    private static void onRunEnd(MinecraftServer server) {
+        VgDomain.clear(server);
+        VgStacks.clear(server);
+        for (ServerPlayer player : server.m_6846_().m_11314_()) {
+            VgIris.endRun(player);
         }
     }
 
@@ -177,27 +166,78 @@ public final class VgEvents {
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
-            VgDomain.tickVfx(event.getServer());
-            if (event.getServer().m_129921_() % 20L == 0L) {
+            MinecraftServer server = event.getServer();
+            applySwitches(server);
+            VgDomain.tickVfx(server);
+            if (server.m_129921_() % 20L == 0L) {
                 VgEnemyMarks.sweep();
             }
-            VgStacks.tick(event.getServer());
-            PaintVfxNetwork.tick(event.getServer());
+            VgStacks.tick(server);
+            PaintVfxNetwork.tick(server);
         }
+    }
+
+    private static void applySwitches(MinecraftServer server) {
+        int previous = APPLIED_SWITCHES.getOrDefault(server, 0);
+        int current = VgOrderGuard.mask();
+        boolean events = VgOrderGuard.eventsEnabled(current);
+        boolean talents = VgOrderGuard.talentsEnabled(current);
+        if (events == VgOrderGuard.eventsEnabled(previous) && talents == VgOrderGuard.talentsEnabled(previous)) return;
+
+        if (!events && VgOrderGuard.eventsEnabled(previous)) {
+            VgDomain.clear(server);
+            VgEnemyMarks.clear(server);
+            PaintVfxNetwork.suspend(server);
+        }
+        VgStacks.suspend(server, events, talents);
+        for (ServerPlayer player : server.m_6846_().m_11314_()) {
+            reconcilePlayer(player);
+            VgStats.refresh(player);
+        }
+        if (current == 0) APPLIED_SWITCHES.remove(server);
+        else APPLIED_SWITCHES.put(server, current);
+    }
+
+    private static void reconcilePlayer(ServerPlayer player) {
+        if (!VgOrderGuard.talentsEnabled()) DlcBuffs.remove(player, VgBuffs.SELF_PORTRAIT);
+        VgIris.reconcile(player);
+        VgStacks.reconcile(player);
     }
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            VgDomain.abortBlue(player);
+            VgDomain.abort(player);
             PaintVfxNetwork.playerLeft(player);
         }
     }
 
     @SubscribeEvent
+    public static void onEntityJoin(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof LivingEntity entity && !entity.m_9236_().m_5776_()) {
+            MinecraftServer server = entity.m_20194_();
+            // Initial chunks can load before DCR. Track their effects until the first server tick.
+            int applied = server == null ? 0 : APPLIED_SWITCHES.getOrDefault(server, 0);
+            VgEnemyMarks.onEntityLoaded(entity, VgOrderGuard.eventsEnabled(applied));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            reconcilePlayer(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) reconcilePlayer(player);
+    }
+
+    @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            VgDomain.abortBlue(player);
+            VgDomain.abort(player);
             VgDomain.observerLeft(player);
             PaintVfxNetwork.playerLeft(player);
         }
@@ -206,7 +246,7 @@ public final class VgEvents {
     @SubscribeEvent
     public static void onDimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            VgDomain.abortBlue(player);
+            VgDomain.abort(player);
             VgDomain.observerLeft(player);
             PaintVfxNetwork.playerLeft(player);
         }
@@ -214,7 +254,11 @@ public final class VgEvents {
 
     @SubscribeEvent
     public static void clearOnServerStop(ServerStoppingEvent event) {
-        VgDomain.clear(event.getServer());
-        PaintVfxNetwork.clear(event.getServer());
+        MinecraftServer server = event.getServer();
+        VgDomain.clear(server);
+        VgStacks.clear(server);
+        for (ServerPlayer player : server.m_6846_().m_11314_()) VgIris.clearApplied(player);
+        PaintVfxNetwork.clear(server);
+        APPLIED_SWITCHES.remove(server);
     }
 }

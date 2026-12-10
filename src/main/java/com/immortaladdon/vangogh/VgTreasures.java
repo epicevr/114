@@ -25,13 +25,15 @@ public final class VgTreasures {
         treasure(r, "cafe_terrace", "夜间露天咖啡座", ImmortalRarity.LEGENDARY,
                 ModAttributes.IMMORTAL_PLAYER_SKILL_DAMAGE_BONUS, 0.05, "灯串亮着，夜就还不算晚。");
         treasure(r, "irises", "鸢尾花", ImmortalRarity.UNCOMMON,
-                ModAttributes.IMMORTAL_PLAYER_CRITICAL_CHANCE, 4.0, "紫色的花在风里像一群蝴蝶。");
+                ModAttributes.IMMORTAL_PLAYER_CRITICAL_CHANCE, 4.0,
+                AttributeModifier.Operation.ADDITION, "紫色的花在风里像一群蝴蝶。");
         treasure(r, "dr_gachet", "加歇医生像", ImmortalRarity.DIVINE,
                 ModAttributes.IMMORTAL_PLAYER_EXTRA_PROTECTION, -0.03, "他治不好耳朵，但能治心。");
         treasure(r, "auvers_church", "奥维尔教堂", ImmortalRarity.EPIC,
                 ModAttributes.IMMORTAL_PLAYER_CRITICAL_DAMAGE, 0.20, "教堂尖顶刺进钴蓝的天。");
         treasure(r, "self_portrait", "自画像", ImmortalRarity.RARE,
-                ModAttributes.IMMORTAL_PLAYER_MAGIC_POINT_MAX, 40.0, "他一生画了三十多张自己。");
+                ModAttributes.IMMORTAL_PLAYER_MAGIC_POINT_MAX, 40.0,
+                AttributeModifier.Operation.ADDITION, "他一生画了三十多张自己。");
 
         try {
             r.treasure("wheatfield_cypress")
@@ -52,12 +54,18 @@ public final class VgTreasures {
     private static void treasure(DlcRegistrar r, String path, String name, ImmortalRarity rarity,
                                  net.minecraftforge.registries.RegistryObject<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
                                  double amount, String lore) {
+        treasure(r, path, name, rarity, attribute, amount, AttributeModifier.Operation.MULTIPLY_TOTAL, lore);
+    }
+
+    private static void treasure(DlcRegistrar r, String path, String name, ImmortalRarity rarity,
+                                 net.minecraftforge.registries.RegistryObject<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                 double amount, AttributeModifier.Operation operation, String lore) {
         int base = 260000 + indexOf(path);
         try {
             r.treasure(path)
                     .id(base)
                     .rarity(rarity)
-                    .attribute(attribute, amount, AttributeModifier.Operation.MULTIPLY_TOTAL)
+                    .attribute(attribute, amount, operation)
                     .name(name)
                     .lore(lore)
                     .register();

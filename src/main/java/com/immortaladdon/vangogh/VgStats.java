@@ -2,9 +2,13 @@ package com.immortaladdon.vangogh;
 
 import com.immortaldlc.core.DlcStats;
 import com.tearhpi.immortal.attribute.ModAttributes;
+import com.tearhpi.immortal.game.GameWorldTime;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
 
 /** 每 tick 刷新的属性：领域光环、专属天赋、通用天赋。 */
 public final class VgStats {
@@ -16,12 +20,14 @@ public final class VgStats {
         try {
             boolean yellowDomain = false;
             boolean blueDomain = false;
-            for (VgDomain.Dom d : VgDomain.active(p).values()) {
-                if (VgDomain.inside(p, d)) {
-                    if (d.yellow) {
-                        yellowDomain = true;
-                    } else {
-                        blueDomain = true;
+            if (VgOrderGuard.eventsEnabled()) {
+                for (VgDomain.Dom d : VgDomain.active(p).values()) {
+                    if (VgDomain.inside(p, d)) {
+                        if (d.yellow) {
+                            yellowDomain = true;
+                        } else {
+                            blueDomain = true;
+                        }
                     }
                 }
             }
@@ -47,12 +53,13 @@ public final class VgStats {
             DlcStats.set(p, ModAttributes.IMMORTAL_MAX_HEALTH.get(), "vg_absinthe_hp",
                     0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
 
-            boolean night = isNight(p);
+            boolean night = isNight(p.m_9236_());
             boolean voidDim = isVoid(p);
             boolean cond = night || voidDim;
-            double lightNow = p.m_21133_(ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT.get());
-            double darkNow = p.m_21133_(ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_DARKNESS.get());
-            boolean hasElement = lightNow > 0.001 || darkNow > 0.001;
+            // Exclude only Rhone's own previous bonus; domain bonuses remain valid element sources.
+            double lightNow = withoutRhone(p, ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT.get(), "vg_rhone_light");
+            double darkNow = withoutRhone(p, ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_DARKNESS.get(), "vg_rhone_dark");
+            boolean hasElement = lightNow > 1.001 || darkNow > 1.001;
             boolean rhone = VgTalents.has(p, VgTalents.RHONE);
             DlcStats.set(p, ModAttributes.IMMORTAL_PLAYER_ELEMENT_MDAMAGE_LIGHT.get(), "vg_rhone_light",
                     rhone && cond && hasElement ? 0.25 : 0.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
@@ -74,8 +81,30 @@ public final class VgStats {
         }
     }
 
-    private static boolean isNight(ServerPlayer p) {
-        long time = p.m_9236_().m_46467_() % 24000L;
+    private static double withoutRhone(ServerPlayer p, Attribute attribute, String key) {
+        double value = p.m_21133_(attribute);
+        AttributeInstance instance = p.m_21051_(attribute);
+        if (instance == null) {
+            return value;
+        }
+        AttributeModifier modifier = instance.m_22111_(DlcStats.id(key));
+        if (modifier != null && modifier.m_22217_() == AttributeModifier.Operation.MULTIPLY_TOTAL) {
+            value = withoutModifier(value, modifier);
+        }
+        return value;
+    }
+
+    static double withoutModifier(double value, AttributeModifier modifier) {
+        if (modifier == null || modifier.m_22217_() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
+            return value;
+        }
+        double factor = 1.0 + modifier.m_22218_();
+        return Math.abs(factor) > 1.0e-9 ? value / factor : value;
+    }
+
+    static boolean isNight(Level level) {
+        if (GameWorldTime.isNightLocked(level)) return true;
+        long time = Math.floorMod(level.m_46468_(), 24000L);
         return time >= 13000L && time <= 23000L;
     }
 
