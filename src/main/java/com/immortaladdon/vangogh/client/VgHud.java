@@ -53,7 +53,7 @@ public final class VgHud {
         int value = VgNetwork.value();
         int max = VgNetwork.max();
         float ratio = Math.max(0.0f, Math.min(1.0f, (float) value / (float) max));
-        boolean sunny = value >= VgProf.YELLOW_THRESHOLD;
+        boolean sunny = VgNetwork.yellow();
         int accent = sunny ? GOLD : BLUE;
 
         RenderSystem.enableBlend();

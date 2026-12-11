@@ -78,12 +78,13 @@ public final class VgSelfTest {
                 ProfessionActive.supported(p), ProfessionActive.title(p),
                 ProfessionActive.cooldownSeconds(p, ProfessionActive.upgrades(player)));
 
-        for (Talent talent : new Talent[]{VgTalents.STARRY_RIVER, VgTalents.SUNFLOWER,
+        for (Talent talent : new Talent[]{VgTalents.STAR_CHORUS, VgTalents.STARRY_RIVER, VgTalents.SUNFLOWER,
                 VgTalents.SELF_PORTRAIT, VgTalents.CROWS, VgTalents.BEDROOM, VgTalents.ABSINTHE,
-                VgTalents.IRISES, VgTalents.CYPRESS, VgTalents.RHONE, VgTalents.CAFE}) {
+                VgTalents.IRISES, VgTalents.CYPRESS, VgTalents.RHONE, VgTalents.CAFE,
+                VgTalents.IMPASTO_KNIFE, VgTalents.POINTILLISM, VgTalents.GOLDEN_WHEAT}) {
             boolean ok = ProfessionService.grantTalent(player, talent);
             VangoghDLC.LOGGER.info("[Selftest] 授予天赋 {} ok={} has={}",
-                    talent.id(), ok, ProfessionService.has(player, talent));
+                    talent.id(), ok, VgTalents.has(player, talent));
         }
 
         VgProf.setPigment(player, 80);

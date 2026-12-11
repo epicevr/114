@@ -8,10 +8,10 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-/** 颜料同步：服务端 → 自己客户端（自绘 HUD 用）。 */
+/** 颜料与色调同步：服务端 → 自己客户端（自绘 HUD 用）。 */
 public final class VgNetwork {
 
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static SimpleChannel CHANNEL;
 
     private static volatile int cachedValue;
@@ -19,6 +19,7 @@ public final class VgNetwork {
     private static volatile boolean cachedActive;
     private static volatile int cachedWarmth;
     private static volatile int cachedGalaxy;
+    private static volatile boolean cachedYellow;
 
     private VgNetwork() {
     }
@@ -34,15 +35,17 @@ public final class VgNetwork {
                     buf.writeBoolean(msg.active);
                     buf.m_130130_(msg.warmth);
                     buf.m_130130_(msg.galaxy);
+                    buf.writeBoolean(msg.yellow);
                 },
                 buf -> new PigmentPacket(buf.m_130242_(), buf.m_130242_(), buf.readBoolean(),
-                        buf.m_130242_(), buf.m_130242_()),
+                        buf.m_130242_(), buf.m_130242_(), buf.readBoolean()),
                 (msg, supplier) -> {
                     cachedValue = msg.value;
                     cachedMax = msg.max;
                     cachedActive = msg.active;
                     cachedWarmth = msg.warmth;
                     cachedGalaxy = msg.galaxy;
+                    cachedYellow = msg.yellow;
                     supplier.get().setPacketHandled(true);
                 },
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -55,8 +58,9 @@ public final class VgNetwork {
         int value = VgProf.pigment(player);
         int max = VgProf.pigmentMax(player);
         boolean active = VgProf.active(player);
+        boolean yellow = active && VgProf.yellow(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new PigmentPacket(value, max, active, VgStacks.warmth(player), VgStacks.galaxy(player)));
+                new PigmentPacket(value, max, active, VgStacks.warmth(player), VgStacks.galaxy(player), yellow));
     }
 
     public static int value() {
@@ -69,6 +73,10 @@ public final class VgNetwork {
 
     public static boolean active() {
         return cachedActive;
+    }
+
+    public static boolean yellow() {
+        return cachedYellow;
     }
 
     /** 暖意层数（左下角 HUD 用）。 */
@@ -87,13 +95,15 @@ public final class VgNetwork {
         public final boolean active;
         public final int warmth;
         public final int galaxy;
+        public final boolean yellow;
 
-        public PigmentPacket(int value, int max, boolean active, int warmth, int galaxy) {
+        public PigmentPacket(int value, int max, boolean active, int warmth, int galaxy, boolean yellow) {
             this.value = value;
             this.max = max;
             this.active = active;
             this.warmth = warmth;
             this.galaxy = galaxy;
+            this.yellow = yellow;
         }
     }
 }

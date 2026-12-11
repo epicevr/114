@@ -5,10 +5,12 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "VgRouteMapMixin",
-    "VgOrderGuardCapabilityMixin"
+    "VgOrderGuardCapabilityMixin",
+    "VgTeamMenuMixin"
   ],
   "client": [
-    "StarrySoundEngineMixin"
+    "StarrySoundEngineMixin",
+    "VgTeamOwnedScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
